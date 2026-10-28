@@ -1,0 +1,23 @@
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local backup files
+*.bak
+*~
+
+# OpenFOAM generated outputs
+postProcessing/
+VTK/
+processor*/
+dynamicCode/
+*.foam
+*.log
+log.*
+*.gz
+
+# Generated numerical time directories
+[1-9]*/
+!0/
