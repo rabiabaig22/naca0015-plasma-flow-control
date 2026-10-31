@@ -1,26 +1,33 @@
-# NACA 0015 Plasma Flow Control Project Progress
+# NACA 0015 CFD Project Progress Log
 
-## Phase 0: Environment Setup
-- OpenFOAM and ParaView commands verified in Ubuntu WSL2.
+## 31 October 2026
 
-## Phase 1: Geometry Generation and Validation
-- Generated NACA 0015 coordinates using Python.
-- Chord length: 0.15 m.
-- Maximum thickness: 0.022502 m.
-- Maximum thickness ratio: 15.002%.
-- Coordinate endpoints coincide at the leading edge.
-- One coordinate was found at maximum x = 0.15 m, with y = 0.
-- Vertical gap at maximum x: 0 m.
-- Geometry checks are preliminary; coordinate ordering and the plotted profile still require review.
+### Completed
+- Generated NACA 0015 airfoil geometry using Python and NumPy.
+- Created numerical airfoil coordinates with cosine spacing.
+- Generated the computational domain using Gmsh.
+- Created a thin 3D mesh for a quasi-2D simulation.
+- Generated approximately 167,414 prism volume elements.
+- Defined physical boundary groups for the airfoil, inlet, outlet, farfield, front, and back.
+- Imported the Gmsh mesh into OpenFOAM v2412.
+- Opened the imported mesh in ParaView for visual inspection.
+- Updated the project README.
 
-## Phase 2: GitHub Setup
-- Git repository initialized and initial project files pushed to GitHub.
-- SSH authentication configured.
+### Current Status
+The geometry and 3D mesh have been generated, and the mesh has been imported into OpenFOAM.
 
-## Phase 3: Mesh Preparation
-- Pending: inspect the geometry plot and coordinate ordering.
-- Pending: select domain boundaries and mesh resolution.
-- Pending: create and validate the OpenFOAM mesh.
+The mesh is not yet validated for simulation. The import reported undefined faces that require investigation.
 
-## Phase 4: Baseline CFD
-- Pending: establish flow conditions, run the solver, and assess convergence.
+### Remaining Work
+1. Investigate undefined faces and correct boundary patch types.
+2. Validate mesh quality using checkMesh.
+3. Add near-wall boundary-layer refinement.
+4. Check wall y+ resolution.
+5. Configure and validate solver boundary conditions.
+6. Run the baseline simulation using simpleFoam.
+7. Assess convergence and aerodynamic coefficients.
+8. Compare results with published data at a matching Reynolds number.
+
+### Important Note
+No validated CFD simulation or aerodynamic results have been produced yet.
+
