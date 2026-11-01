@@ -31,3 +31,10 @@ The mesh is not yet validated for simulation. The import reported undefined face
 ### Important Note
 No validated CFD simulation or aerodynamic results have been produced yet.
 
+
+### 1 November 2026
+- Configured the k-omega SST turbulence model and required initial fields.
+- Resolved the missing nut field.
+- Started simpleFoam without the previous startup error.
+- Convergence and aerodynamic results are not yet validated.
+- A true 2D mesh with boundary-layer refinement remains necessary.
