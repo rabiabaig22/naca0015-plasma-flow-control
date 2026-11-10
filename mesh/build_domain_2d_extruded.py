@@ -80,6 +80,9 @@ gmsh.model.mesh.generate(3)
 back_surface = extruded[0][1]
 volume = extruded[1][1]
 side_surfaces = [item[1] for item in extruded[2:] if item[0] == 2]
+print("EXTRUDED SIDE SURFACES:")
+for surface in side_surfaces:
+    print(surface, gmsh.model.getBoundingBox(2, surface))
 gmsh.model.addPhysicalGroup(2, [fluid], name="front")
 gmsh.model.addPhysicalGroup(2, [back_surface], name="back")
 gmsh.model.addPhysicalGroup(3, [volume], name="fluid")
@@ -115,3 +118,5 @@ gmsh.finalize()
 
 print("One-cell-thick mesh generated:")
 print(mesh_path)
+
+
