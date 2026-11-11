@@ -2,11 +2,13 @@ $MeshFormat
 2.2 0 8
 $EndMeshFormat
 $PhysicalNames
-6
+8
 2 1 "front"
 2 2 "back"
-2 4 "inlet"
+2 4 "farfield_bottom"
 2 5 "outlet"
+2 6 "farfield_top"
+2 7 "inlet"
 2 8 "airfoil"
 3 3 "fluid"
 $EndPhysicalNames

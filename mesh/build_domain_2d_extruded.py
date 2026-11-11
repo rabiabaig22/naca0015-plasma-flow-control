@@ -7,6 +7,7 @@ csv_path = project / "naca0015_coordinates.csv"
 mesh_path = project / "mesh" / "naca0015_2d_extruded.msh"
 
 coords = np.loadtxt(csv_path, delimiter=",", skiprows=1)
+
 if coords.shape != (401, 2):
     raise ValueError("Expected 401 airfoil coordinate pairs")
 
@@ -40,9 +41,10 @@ outer = gmsh.model.geo.addCurveLoop(
     [bottom, outlet, top, inlet]
 )
 inner = gmsh.model.geo.addCurveLoop([airfoil])
-fluid = gmsh.model.geo.addPlaneSurface([outer, inner])
-gmsh.model.geo.synchronize()
 
+fluid = gmsh.model.geo.addPlaneSurface([outer, inner])
+
+gmsh.model.geo.synchronize()
 
 distance = gmsh.model.mesh.field.add("Distance")
 gmsh.model.mesh.field.setNumbers(
@@ -63,11 +65,6 @@ gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
 
 gmsh.model.mesh.generate(2)
 
-# Save the original 2D surface as front/back of the extrusion
-boundary_curves = gmsh.model.getBoundary(
-    [(2, fluid)], oriented=False, recursive=False
-)
-
 extruded = gmsh.model.geo.extrude(
     [(2, fluid)],
     0, 0, 0.002,
@@ -75,48 +72,61 @@ extruded = gmsh.model.geo.extrude(
     heights=[1],
     recombine=True
 )
+
 gmsh.model.geo.synchronize()
 gmsh.model.mesh.generate(3)
+
 back_surface = extruded[0][1]
 volume = extruded[1][1]
-side_surfaces = [item[1] for item in extruded[2:] if item[0] == 2]
-print("EXTRUDED SIDE SURFACES:")
-for surface in side_surfaces:
-    print(surface, gmsh.model.getBoundingBox(2, surface))
+
+side_surfaces = [
+    item[1] for item in extruded[2:] if item[0] == 2
+]
+
 gmsh.model.addPhysicalGroup(2, [fluid], name="front")
 gmsh.model.addPhysicalGroup(2, [back_surface], name="back")
 gmsh.model.addPhysicalGroup(3, [volume], name="fluid")
 
-# Match each extruded side surface to its original boundary curve
-for curve, surface in zip(
-    [item[1] for item in boundary_curves], side_surfaces
-):
+print("EXTRUDED SIDE SURFACES:")
+
+tol = 0.002
+
+for surface in side_surfaces:
     xmin_b, ymin_b, zmin_b, xmax_b, ymax_b, zmax_b = (
         gmsh.model.getBoundingBox(2, surface)
+    )
+
+    print(
+        f"Surface {surface}: "
+        f"{(xmin_b, ymin_b, zmin_b, xmax_b, ymax_b, zmax_b)}"
     )
 
     if zmax_b - zmin_b < 0.0009:
         continue
 
+    width = xmax_b - xmin_b
+    height = ymax_b - ymin_b
+
     if xmax_b < 0.151 and xmin_b > -0.002:
         name = "airfoil"
-    elif abs(xmin_b - xmin) < 0.002:
+    elif width < tol and abs(xmin_b - xmin) < tol:
         name = "inlet"
-    elif abs(xmax_b - xmax) < 0.002:
+    elif width < tol and abs(xmax_b - xmax) < tol:
         name = "outlet"
-    elif abs(ymin_b - ymin) < 0.002:
+    elif height < tol and abs(ymin_b - ymin) < tol:
         name = "farfield_bottom"
-    elif abs(ymax_b - ymax) < 0.002:
+    elif height < tol and abs(ymax_b - ymax) < tol:
         name = "farfield_top"
     else:
-        continue
+        raise ValueError(
+            f"Unclassified boundary surface: {surface}"
+        )
 
     gmsh.model.addPhysicalGroup(2, [surface], name=name)
+    print(f"Assigned surface {surface} as {name}")
 
 gmsh.write(str(mesh_path))
 gmsh.finalize()
 
 print("One-cell-thick mesh generated:")
 print(mesh_path)
-
-
