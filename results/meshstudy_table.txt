@@ -1,0 +1,27 @@
+
+=== alpha = 0 deg ===
+mesh                             cells  iters        Cl  Cl_std       Cd  drift%
+coarse (refine 0.7)              18200   4000   -0.0000  0.0039  0.02861   -0.00
+baseline (refine 1.0)            34500   3000   -0.0000  0.0006  0.02548   +0.00
+fine (refine 1.5)                72750   4000   +0.0000  0.0006  0.02271   -0.06
+   change vs baseline          Cl +0.0000 abs, Cd -10.87%
+baseline, first cell 1.5e-5      37000   4000   -0.0000  0.0005  0.02575   -0.00
+   change vs baseline          Cl -0.0000 abs, Cd +1.06%
+
+=== alpha = 4 deg ===
+mesh                             cells  iters        Cl  Cl_std       Cd  drift%
+coarse (refine 0.7)              18200   4000   +0.3332  0.0020  0.03345   +0.01
+baseline (refine 1.0)            34500   3000   +0.3403  0.0009  0.02947   -0.02
+fine (refine 1.5)                72750   4000   +0.3484  0.0007  0.02606   +0.00
+   change vs baseline          Cl +2.39%, Cd -11.57%
+baseline, first cell 1.5e-5      37000   4000   +0.3381  0.0009  0.02966   -0.03
+   change vs baseline          Cl -0.63%, Cd +0.66%
+
+=== alpha = 12 deg ===
+mesh                             cells  iters        Cl  Cl_std       Cd  drift%
+coarse (refine 0.7)              18200   4000   +0.8245  0.0031  0.08603   +0.01
+baseline (refine 1.0)            34500   3000   +0.8359  0.0008  0.07503   -0.00
+fine (refine 1.5)                72750   4000   +0.8616  0.0009  0.06457   +0.00
+   change vs baseline          Cl +3.08%, Cd -13.94%
+baseline, first cell 1.5e-5      37000   4000   +0.8383  0.0009  0.07426   +0.01
+   change vs baseline          Cl +0.30%, Cd -1.03%
