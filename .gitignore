@@ -21,3 +21,4 @@ log.*
 # Generated numerical time directories
 [1-9]*/
 !0/
+naca0015_cgrid_case/constant/polyMesh/
