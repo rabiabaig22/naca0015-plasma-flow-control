@@ -1,0 +1,13 @@
+# Ignore OpenFOAM time step solution directories (any pure number folders)
+[0-9]*
+[1-9][0-9]*
+constant/polyMesh/
+
+# Keep initial conditions and 0 directory
+!0/
+!0.orig/
+
+# Keep scripts, control dictionaries, and post-processing results
+!postProcessing/
+*.o
+*.so

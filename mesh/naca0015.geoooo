@@ -1,0 +1,15 @@
+// NACA 0015 baseline CFD geometry
+// Units: metres
+SetFactory("OpenCASCADE");
+
+chord = 0.15;
+
+// Farfield extents relative to the leading edge
+xMin = -20 * chord;
+xMax =  26 * chord;
+yMin = -20 * chord;
+yMax =  20 * chord;
+
+// Airfoil points from the validated coordinate CSV
+pts[] = {};
+

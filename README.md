@@ -1,116 +1,83 @@
-# NACA 0015 Aerodynamic Simulation
+# NACA 0015 plasma flow control (FYP)
 
-## Project Overview
+Final-year project: CFD study of a DBD plasma actuator on a NACA 0015 airfoil.
 
-This project develops a computational fluid dynamics (CFD) baseline for a NACA 0015 airfoil using Python, Gmsh, and OpenFOAM. The longer-term project investigates aerodynamic flow control using dielectric barrier discharge (DBD) plasma actuators.
+- **Phase 1 (current): no-plasma CFD baseline**, validated against experiment.
+- **Phase 2 (not started): plasma-actuator body-force model.**
+- **Phase 3 (not started): baseline vs plasma comparison.**
 
-The current stage focuses on establishing and validating the baseline airflow around the airfoil before introducing plasma-actuator physics.
+> **Status: the baseline is NOT yet validated.** All aerodynamic values below are preliminary
+> predictions of a steady, fully turbulent RANS model and have not been compared with experiment.
 
-## Airfoil Geometry
+## Setup
+Chord 0.15 m, U = 15 m/s, nu = 1.5e-5 m2/s (Re = 1.5e5), one-cell-thick 2D case (z = 0.002 m).
+OpenFOAM v2412 (ESI), `simpleFoam`, k-omega SST, wall-resolved (low-Re wall functions).
+Free-stream k and omega correspond to 0.5 % turbulence intensity and a viscosity ratio of 10;
+these are assumed values, not taken from an experiment. Gmsh 4.14.
 
-| Parameter | Value |
-|---|---|
-| Airfoil | NACA 0015 |
-| Chord length | 0.15 m |
-| Maximum thickness ratio | 15% |
-| Maximum thickness | Approximately 0.0225 m |
-| Coordinate spacing | Cosine spacing |
-| Trailing edge | Closed |
+## Mesh (current): structured C-grid, hexahedral cells
+`mesh/build_cgrid_2d.py` builds four structured blocks (upper C, lower C, two wake blocks).
+The lower airfoil surface is the exact mirror of the upper one and the trailing edge is sharp.
+- 34,500 hexahedra (baseline, `--refine 1.0`); first cell 2.9e-5 m, growth 1.15, 69 normal cells.
+- Mirror symmetry check (`mesh/mirror_diag.py`): maximum mismatch 1e-8 m.
+- Wall distance: y+ average 0.59 to 0.72, maximum 1.6 at 0 deg and about 2.8 at 13 to 16 deg.
+- Variants: `--refine 0.7 | 1.5 | 2.0`, `--yfirst`, `--growth`, `--bump`.
 
-The airfoil coordinates are generated using Python and NumPy and exported as numerical coordinates in CSV format.
+The first-generation mesh (unstructured prisms, 93,604 cells, no boundary layer, y+ 11 to 27) is in
+`archive/first_generation/`. It gave Cl(0 deg) = -0.06 and a lift slope of 1.52 per rad, because
+the mesh could not be mirror-symmetric and the top/bottom boundaries were symmetry planes.
+It is kept for comparison only.
 
-## Computational Mesh
+## Results so far (preliminary)
+Symmetry (robust, independent of scheme and mesh): Cl(0 deg) = 0.0000 (std 0.0006) and
+Cl(+2) + Cl(-2) = -0.00001 on the C-grid.
 
-The computational domain is generated using Gmsh from the airfoil coordinates.
+**Mesh and scheme study** (0 and 4 deg, Cd change per refinement step):
+- First-order upwind convection: Cd falls about 11 to 14 % per step. Mostly pressure drag.
+  Viscous drag changes by about 1 %.
+- Second-order (linearUpwind for U, limitedLinear for k and omega): about 3.5 % between the 34,500 and 72,750 cell meshes (coarse mesh under review).
+- Second-order Cd at 0 deg (mean of last 500 iterations): 0.01906 (34,500 cells) and 0.01840 (72,750 cells). The 18,200-cell value is under review (mean 0.01964, last logged 0.01802).
+- Not mesh-independent at the 1 % level. A refine-2.0 mesh (124,000 cells) is being run.
+- First-cell height 1.5e-5 m instead of 3e-5 m changes Cl by 0.6 % or less and Cd by about 1 %.
 
-The current mesh has the following characteristics:
+**Angle sweep, FIRST-ORDER schemes (superseded; to be rerun with second-order schemes):**
 
-- Farfield domain extending upstream, downstream, and vertically around the airfoil.
-- Local mesh refinement around the airfoil.
-- Named physical boundaries for the airfoil, inlet, outlet, top and bottom farfield, and front and back surfaces.
-- Thin extrusion of 0.002 m with one cell layer through the extrusion direction.
-- Prism volume elements.
-- Gmsh MSH2 export format.
+| alpha | Cl | Cd |
+|---|---|---|
+| 0 | 0.0000 | 0.0255 |
+| 2 | 0.1716 | 0.0265 |
+| 4 | 0.3403 | 0.0295 |
+| 6 | 0.5007 | 0.0348 |
+| 8 | 0.6455 | 0.0430 |
+| 10 | 0.7632 | 0.0554 |
+| 12 | 0.8359 | 0.0750 |
+| 13 | 0.8478 | 0.0892 |
+| 14 | 0.8422 | 0.1072 |
+| 15 | 0.8266 | 0.1282 |
+| 16 | 0.8033 | 0.1524 |
 
-### OpenFOAM mesh verification
+Angles of 13 deg and above were started from the 12 deg solution (an impulsive start at 14 deg gave a
+start-up transient that never settled). The Cd values in this table are too high because of the
+first-order schemes; do not quote them as converged.
 
-The regenerated mesh was imported into OpenFOAM v2412 using `gmshToFoam`.
+## Reproduce
+1. `python3 mesh/build_cgrid_2d.py` writes `mesh/naca0015_cgrid_r1p00.msh`.
+2. In `naca0015_cgrid_case/`: `gmshToFoam ../mesh/naca0015_cgrid_r1p00.msh`, then set
+   `front` and `back` to `empty` and `airfoil` to `wall` in `constant/polyMesh/boundary`.
+3. `simpleFoam`. Angle runs: `scripts/run_alpha.sh`, `scripts/run_chain.sh`. Studies:
+   `scripts/run_meshstudy.sh`, `scripts/run_schemestudy.sh`. Tables: `scripts/analyze_*.py`
+   (run from the repository root).
+4. For second-order runs, set `div(phi,U) bounded Gauss linearUpwind grad(U)` and
+   `div(phi,k)`, `div(phi,omega)` to `bounded Gauss limitedLinear 1` in `system/fvSchemes`.
+   The case currently in `naca0015_cgrid_case/` still has first-order schemes.
 
-The imported mesh contains:
+## Remaining for Phase 1
+- [ ] Finish mesh/scheme study (refine 2.0)
+- [ ] Rerun the angle sweep with second-order schemes
+- [ ] Choose a NACA 0015 experiment at Re about 1.5e5 and compare Cl, Cd (and Cp if available)
+- [ ] Check separation near stall; consider URANS and a transition model
+- [ ] Freeze the baseline, document uncertainty
 
-| Property | Result |
-|---|---:|
-| Cells | 93,604 |
-| Cell type | Prism |
-| Front and back patches | `empty` |
-| Geometric directions | `(1 1 0)` |
-| Solution directions | `(1 1 0)` |
-| `checkMesh` | Mesh OK |
-
-The front and back patches are configured as `empty`, so OpenFOAM treats the case as a two-dimensional simulation.
-
-**Current limitation:** Dedicated boundary-layer refinement and wall-resolution assessment, including \(y^+\), have not yet been completed.
-
-## Generated Files
-
-### Geometry
-- `generate_naca0015.py`: Generates the airfoil coordinates and geometry plot.
-- `naca0015_coordinates.csv`: Numerical airfoil coordinates.
-- `naca0015_geometry.png`: Airfoil geometry visualisation.
-
-### Mesh generation
-- `mesh/build_domain_2d_extruded.py`: Generates the extruded computational domain and prism mesh.
-- `mesh/naca0015_2d_extruded.msh`: Gmsh mesh imported into OpenFOAM.
-
-### OpenFOAM case
-- `naca0015_prism_case/`: Current prism-mesh case.
-- `naca0015_prism_case/constant/polyMesh/`: Imported mesh and boundary definitions.
-- `naca0015_prism_case/0/`: Initial field and boundary-condition files.
-- `naca0015_prism_case/system/`: Solver configuration dictionaries.
-
-## Flow Conditions
-
-| Parameter | Value |
-|---|---:|
-| Freestream velocity | 15 m/s |
-| Chord length | 0.15 m |
-| Kinematic viscosity | 1.5 × 10⁻⁵ m²/s |
-| Reynolds number | 150,000 |
-| Initial angle of attack | 0° |
-| Intended turbulence model | k-ω SST |
-
-These are the intended initial baseline conditions. The solver configuration and resulting flow solution still require verification.
-
-## Current Project Status
-
-1. NACA 0015 airfoil geometry generated.
-2. Coordinate dimensions and ordering checked.
-3. Computational domain generated.
-4. Extruded prism mesh generated using Gmsh.
-5. Physical boundary groups defined and corrected.
-6. Mesh imported into OpenFOAM v2412.
-7. Front and back patches configured as `empty`.
-8. `checkMesh` reports `Mesh OK`, with two active solution directions.
-
-**The CFD simulation has not yet been run or validated against experimental data.**
-
-## Next Steps
-
-1. Verify all field boundary conditions against the imported mesh.
-2. Review the OpenFOAM solver dictionaries and turbulence-model settings.
-3. Confirm force-coefficient reference values and dimensional conventions.
-4. Run the initial baseline simulation using `simpleFoam`.
-5. Assess residuals, force convergence, and physical plausibility.
-6. Check near-wall resolution and \(y^+\).
-7. Compare lift and drag results with published experimental data at matching Reynolds numbers.
-8. Establish the validated no-plasma baseline before introducing DBD plasma-actuator physics.
-
-## Computing Environment
-
-- OpenFOAM v2412
-- Gmsh 4.14.0
-- Python 3.14.4
-- NumPy 2.3.5
-- Matplotlib 3.10.7
-- Ubuntu on WSL2
-- ParaView
+## Layout
+`mesh/` mesh generation | `naca0015_cgrid_case/` current case (0, system, constant) |
+`scripts/` run and analysis | `results/` tables | `archive/first_generation/` superseded work
