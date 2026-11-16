@@ -1,0 +1,16 @@
+
+=== alpha = 0 deg, second-order, one change at a time ===
+variant            cells  iters        Cl        Cd   Cd_std  change vs baseline
+baseline           34500   4000   -0.0000   0.01906  0.00002
+airfoil cells x2   55200   4000   -0.0000   0.01810  0.00005  Cd -5.01%
+wake cells x2      48300   4000   +0.0000   0.01906  0.00002  Cd -0.00%
+normal growth /2   62000   4000   -0.0000   0.01871  0.00002  Cd -1.85%
+farfield 40 chords   37000   4000   +0.0000   0.01899  0.00002  Cd -0.36%
+
+=== alpha = 4 deg, second-order, one change at a time ===
+variant            cells  iters        Cl        Cd   Cd_std  change vs baseline
+baseline           34500   4000   +0.3592   0.02096  0.00070
+airfoil cells x2   55200   4000   +0.3636   0.02005  0.00061  Cd -4.36%  Cl +1.22%
+wake cells x2      48300   4000   +0.3648   0.02097  0.00071  Cd +0.05%  Cl +1.56%
+normal growth /2   62000   4000   +0.3574   0.02041  0.00064  Cd -2.65%  Cl -0.50%
+farfield 40 chords   37000   4000   +0.3577   0.02071  0.00071  Cd -1.21%  Cl -0.42%

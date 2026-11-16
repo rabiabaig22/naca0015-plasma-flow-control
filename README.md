@@ -2,7 +2,7 @@
 
 Final-year project: CFD study of a DBD plasma actuator on a NACA 0015 airfoil.
 
-- **Phase 1 (current): no-plasma CFD baseline**, validated against experiment.
+- **Phase 1 (current): no-plasma CFD baseline**, experimental validation outstanding.
 - **Phase 2 (not started): plasma-actuator body-force model.**
 - **Phase 3 (not started): baseline vs plasma comparison.**
 
@@ -21,7 +21,7 @@ The lower airfoil surface is the exact mirror of the upper one and the trailing 
 - 34,500 hexahedra (baseline, `--refine 1.0`); first cell 2.9e-5 m, growth 1.15, 69 normal cells.
 - Mirror symmetry check (`mesh/mirror_diag.py`): maximum mismatch 1e-8 m.
 - Wall distance: y+ average 0.59 to 0.72, maximum 1.6 at 0 deg and about 2.8 at 13 to 16 deg.
-- Variants: `--refine 0.7 | 1.5 | 2.0`, `--yfirst`, `--growth`, `--bump`.
+- Variants: `--refine`, `--yfirst`, `--growth`, `--bump`, `--kaf`, `--kwake`, `--knorm`, and `--rfar` for independent mesh controls.
 
 The first-generation mesh (unstructured prisms, 93,604 cells, no boundary layer, y+ 11 to 27) is in
 `archive/first_generation/`. It gave Cl(0 deg) = -0.06 and a lift slope of 1.52 per rad, because
@@ -29,16 +29,32 @@ the mesh could not be mirror-symmetric and the top/bottom boundaries were symmet
 It is kept for comparison only.
 
 ## Results so far (preliminary)
-Symmetry (robust, independent of scheme and mesh): Cl(0 deg) = 0.0000 (std 0.0006) and
+Lift symmetry check: Cl(0 deg) = 0.0000 (std 0.0006) and
 Cl(+2) + Cl(-2) = -0.00001 on the C-grid.
 
-**Mesh and scheme study** (0 and 4 deg, Cd change per refinement step):
-- First-order upwind convection: Cd falls about 11 to 14 % per step. Mostly pressure drag.
-  Viscous drag changes by about 1 %.
-- Second-order (linearUpwind for U, limitedLinear for k and omega): about 3.5 % between the 34,500 and 72,750 cell meshes (coarse mesh under review).
-- Second-order Cd at 0 deg (mean of last 500 iterations): 0.01906 (34,500 cells) and 0.01840 (72,750 cells). The 18,200-cell value is under review (mean 0.01964, last logged 0.01802).
-- Not mesh-independent at the 1 % level. A refine-2.0 mesh (124,000 cells) is being run.
-- First-cell height 1.5e-5 m instead of 3e-5 m changes Cl by 0.6 % or less and Cd by about 1 %.
+**Mesh and scheme study**
+
+- First-order upwind convection showed approximately 11 to 14 % Cd change per refinement step.
+- Second-order schemes (`linearUpwind` for U, `limitedLinear` for k and omega) reduced mesh sensitivity, but did not establish mesh independence.
+- An earlier second-order study found about 3.5 % Cd change between the 34,500 and 72,750 cell meshes.
+- First-cell height sensitivity was relatively small in the tested cases, but surface point distribution remained important.
+
+**Second airfoil-resolution and distribution study** (second-order schemes, 0 and 4 deg):
+
+| Variant | Cells | Cd at 0 deg | Cd at 4 deg |
+|---|---:|---:|---:|
+| Baseline, 150 airfoil points | 34,500 | 0.01906 | 0.02096 |
+| 300 airfoil points | 55,200 | 0.01810 | 0.02005 |
+| 450 airfoil points | 75,900 | 0.01712 | 0.01901 |
+| 600 airfoil points | 96,600 | 0.01681 | 0.01856 |
+| Bump 0.06, 150 points | 34,500 | 0.01838 | 0.02014 |
+| Bump 0.25, 150 points | 34,500 | 0.01998 | 0.02211 |
+
+- From 450 to 600 airfoil points, Cd changed by a further 1.85 % at 0 deg and 2.32 % at 4 deg.
+- Changing the bump parameter at fixed cell count changed Cd by approximately 3.5 to 5.5 %.
+- At 4 deg, Cl increased from 0.3592 on the baseline mesh to 0.3698 on the 600-point mesh.
+- Cl at 0 deg remained approximately zero across the tested variants.
+- These results show diminishing changes with refinement, not mesh independence. The final 500-sample standard deviations have been calculated, but stationarity against preceding time windows still needs checking.
 
 **Angle sweep, FIRST-ORDER schemes (superseded; to be rerun with second-order schemes):**
 
@@ -72,11 +88,13 @@ first-order schemes; do not quote them as converged.
    The case currently in `naca0015_cgrid_case/` still has first-order schemes.
 
 ## Remaining for Phase 1
-- [ ] Finish mesh/scheme study (refine 2.0)
-- [ ] Rerun the angle sweep with second-order schemes
-- [ ] Choose a NACA 0015 experiment at Re about 1.5e5 and compare Cl, Cd (and Cp if available)
-- [ ] Check separation near stall; consider URANS and a transition model
-- [ ] Freeze the baseline, document uncertainty
+- [ ] Check force-coefficient stationarity using consecutive time windows
+- [ ] Review mesh sensitivity and decide whether further refinement is justified
+- [ ] Extract and inspect C-grid pressure-coefficient distributions
+- [ ] Complete or verify the second-order angle-of-attack sweep
+- [ ] Select matching NACA 0015 experimental data near Re = 1.5e5 and compare Cl, Cd, and Cp where available
+- [ ] Assess separation and stall behaviour; consider URANS and transition modelling if needed
+- [ ] Freeze the baseline and document uncertainty
 
 ## Layout
 `mesh/` mesh generation | `naca0015_cgrid_case/` current case (0, system, constant) |

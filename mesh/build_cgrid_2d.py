@@ -24,6 +24,10 @@ ap.add_argument("--refine", type=float, default=1.0)
 ap.add_argument("--yfirst", type=float, default=3.0e-5)
 ap.add_argument("--growth", type=float, default=1.15)
 ap.add_argument("--bump", type=float, default=0.12)
+ap.add_argument("--kaf", type=float, default=None)
+ap.add_argument("--kwake", type=float, default=None)
+ap.add_argument("--knorm", type=float, default=None)
+ap.add_argument("--rfar", type=float, default=20.0)
 ap.add_argument("--youtlet", type=float, default=2.0e-3)
 args = ap.parse_args()
 
@@ -32,15 +36,18 @@ tag = f"{f:.2f}".replace(".", "p")
 mesh_path = Path(args.out) if args.out else project / "mesh" / f"naca0015_cgrid_r{tag}.msh"
 
 CHORD = 0.15
-R = 20 * CHORD
-X_OUT = 26 * CHORD
+R = args.rfar * CHORD
+X_OUT = max(26.0, args.rfar + 6.0) * CHORD
 Z_THK = 0.002
 
-N_AF = int(round(150 * f))
-N_TOP = int(round(40 * f))
-N_WAKE = int(round(100 * f))
-R_WAKE = 1.05 ** (1.0 / f)
-GROWTH = 1.0 + (args.growth - 1.0) / f
+kaf = args.kaf or f
+kwake = args.kwake or f
+knorm = args.knorm or f
+N_AF = int(round(150 * kaf))
+N_TOP = int(round(40 * kaf))
+N_WAKE = int(round(100 * kwake))
+R_WAKE = 1.05 ** (1.0 / kwake)
+GROWTH = 1.0 + (args.growth - 1.0) / knorm
 if N_TOP >= N_AF:
     raise ValueError("N_TOP must be smaller than N_AF")
 
