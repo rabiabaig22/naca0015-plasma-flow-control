@@ -1,0 +1,32 @@
+
+schemestudy/r1p00_a0  U=15.000  friction Cd (sum |tau_x| ds) = 0.01211
+  x/c 0.00-0.02  Cd_f=0.00087  mean Cf=0.01812  n=32
+  x/c 0.02-0.05  Cd_f=0.00094  mean Cf=0.01723  n=14
+  x/c 0.05-0.10  Cd_f=0.00112  mean Cf=0.01134  n=18
+  x/c 0.10-0.20  Cd_f=0.00184  mean Cf=0.00909  n=28
+  x/c 0.20-0.50  Cd_f=0.00415  mean Cf=0.00691  n=68
+  x/c 0.50-1.00  Cd_f=0.00318  mean Cf=0.00275  n=140
+
+oneatatime2/bump006_a0  U=15.000  friction Cd (sum |tau_x| ds) = 0.01208
+  x/c 0.00-0.02  Cd_f=0.00086  mean Cf=0.01691  n=40
+  x/c 0.02-0.05  Cd_f=0.00106  mean Cf=0.01709  n=16
+  x/c 0.05-0.10  Cd_f=0.00101  mean Cf=0.01109  n=16
+  x/c 0.10-0.20  Cd_f=0.00172  mean Cf=0.00881  n=26
+  x/c 0.20-0.50  Cd_f=0.00415  mean Cf=0.00693  n=64
+  x/c 0.50-1.00  Cd_f=0.00328  mean Cf=0.00273  n=138
+
+oneatatime2/bump025_a0  U=15.000  friction Cd (sum |tau_x| ds) = 0.01211
+  x/c 0.00-0.02  Cd_f=0.00089  mean Cf=0.01900  n=24
+  x/c 0.02-0.05  Cd_f=0.00099  mean Cf=0.01675  n=14
+  x/c 0.05-0.10  Cd_f=0.00100  mean Cf=0.01128  n=16
+  x/c 0.10-0.20  Cd_f=0.00196  mean Cf=0.00944  n=30
+  x/c 0.20-0.50  Cd_f=0.00409  mean Cf=0.00694  n=72
+  x/c 0.50-1.00  Cd_f=0.00317  mean Cf=0.00284  n=144
+
+oneatatime2/kaf4_a0  U=15.000  friction Cd (sum |tau_x| ds) = 0.01124
+  x/c 0.00-0.02  Cd_f=0.00086  mean Cf=0.01826  n=126
+  x/c 0.02-0.05  Cd_f=0.00100  mean Cf=0.01724  n=60
+  x/c 0.05-0.10  Cd_f=0.00108  mean Cf=0.01112  n=70
+  x/c 0.10-0.20  Cd_f=0.00139  mean Cf=0.00694  n=112
+  x/c 0.20-0.50  Cd_f=0.00364  mean Cf=0.00607  n=270
+  x/c 0.50-1.00  Cd_f=0.00328  mean Cf=0.00283  n=562

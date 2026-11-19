@@ -7,6 +7,7 @@ Usage:
     python3 build_cgrid_2d.py                 # level 1 (baseline)
     python3 build_cgrid_2d.py --refine 1.5    # finer level
     python3 build_cgrid_2d.py --refine 0.7    # coarser level
+    python3 build_cgrid_2d.py --nfwd 48       # split at x/c=0.10 with 48 fwd cells
 """
 import argparse
 import math
@@ -24,6 +25,15 @@ ap.add_argument("--refine", type=float, default=1.0)
 ap.add_argument("--yfirst", type=float, default=3.0e-5)
 ap.add_argument("--growth", type=float, default=1.15)
 ap.add_argument("--bump", type=float, default=0.12)
+ap.add_argument("--nfwd", type=int, default=None,
+                help="Cells in forward airfoil segment [0, xsplit]; enables split mode")
+ap.add_argument("--xsplit", type=float, default=0.10,
+                help="Chord fraction x/c where airfoil splines split (default: 0.10)")
+ap.add_argument("--rfwd", type=float, default=1.04,
+                help="Geometric progression ratio on forward segment from LE (default: 1.04)")
+ap.add_argument("--raft", type=float, default=None,
+                help="Geometric progression ratio on aft segment from xsplit toward TE "
+                     "(default: auto-matched for continuous ds across xsplit)")
 ap.add_argument("--kaf", type=float, default=None)
 ap.add_argument("--kwake", type=float, default=None)
 ap.add_argument("--knorm", type=float, default=None)
@@ -33,7 +43,12 @@ args = ap.parse_args()
 
 f = args.refine
 tag = f"{f:.2f}".replace(".", "p")
-mesh_path = Path(args.out) if args.out else project / "mesh" / f"naca0015_cgrid_r{tag}.msh"
+if args.out:
+    mesh_path = Path(args.out)
+elif args.nfwd is not None:
+    mesh_path = project / "mesh" / f"naca0015_cgrid_r{tag}_nfwd{args.nfwd}.msh"
+else:
+    mesh_path = project / "mesh" / f"naca0015_cgrid_r{tag}.msh"
 
 CHORD = 0.15
 R = args.rfar * CHORD
@@ -51,19 +66,53 @@ GROWTH = 1.0 + (args.growth - 1.0) / knorm
 if N_TOP >= N_AF:
     raise ValueError("N_TOP must be smaller than N_AF")
 
+if args.nfwd is not None:
+    if not (2 <= args.nfwd <= N_AF - 2):
+        raise ValueError(f"--nfwd must be between 2 and {N_AF - 2}, got {args.nfwd}")
+    if not (0.01 <= args.xsplit <= 0.90):
+        raise ValueError(f"--xsplit must be in [0.01, 0.90], got {args.xsplit}")
+
 N_NORM = int(math.ceil(math.log(1 + R * (GROWTH - 1) / args.yfirst) / math.log(GROWTH)))
 h1 = R * (GROWTH - 1) / (GROWTH ** N_NORM - 1)
 
 
 def solve_growth(L, n, h):
-    lo, hi = 1.0 + 1e-9, 2.0
-    for _ in range(200):
-        mid = 0.5 * (lo + hi)
-        if L * (mid - 1) / (mid ** n - 1) > h:
-            lo = mid
-        else:
-            hi = mid
-    return 0.5 * (lo + hi)
+    """Solve r > 1 such that L*(r-1)/(r^n - 1) == h (first cell = h)."""
+    if abs(L / n - h) / h < 1e-9:
+        return 1.0
+    if h < L / n:
+        lo, hi = 1.0 + 1e-9, 2.0
+        for _ in range(200):
+            mid = 0.5 * (lo + hi)
+            if L * (mid - 1) / (mid ** n - 1) > h:
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi)
+    else:
+        lo, hi = 0.5, 1.0 - 1e-9
+        for _ in range(200):
+            mid = 0.5 * (lo + hi)
+            if L * (1 - mid) / (1 - mid ** n) < h:
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi)
+
+
+def arc_length(pts):
+    d = np.diff(pts, axis=0)
+    return float(np.sum(np.hypot(d[:, 0], d[:, 1])))
+
+
+def geom_endpoints(L, n, r):
+    """Return (first_cell, last_cell) for total length L, n cells, ratio r."""
+    if abs(r - 1.0) < 1e-12:
+        h = L / n
+        return h, h
+    h0 = L * (r - 1.0) / (r ** n - 1.0)
+    hn = h0 * (r ** (n - 1))
+    return h0, hn
 
 
 R_OUT = solve_growth(R, N_NORM, args.youtlet)
@@ -100,10 +149,6 @@ def P(x, y):
 
 O = P(0, 0)
 T = P(CHORD, 0)
-up_pts = [O] + [P(x, y) for x, y in inner] + [T]
-lo_pts = [O] + [P(x, -y) for x, y in inner] + [T]
-c1 = geo.addSpline(up_pts)
-c8 = geo.addSpline(lo_pts)
 
 A, B, F = P(CHORD, R), P(0, R), P(-R, 0)
 Am, Bm = P(CHORD, -R), P(0, -R)
@@ -122,15 +167,80 @@ c12 = geo.addLine(A, Wt)
 c13 = geo.addLine(W, Wb)
 c14 = geo.addLine(Am, Wb)
 
-s_up = geo.addPlaneSurface([geo.addCurveLoop([c1, c2, c3, c4, -c9])])
-s_lo = geo.addPlaneSurface([geo.addCurveLoop([c8, c7, c6, -c5, -c9])])
+tfc = geo.mesh.setTransfiniteCurve
+
+if args.nfwd is None:
+    up_pts = [O] + [P(x, y) for x, y in inner] + [T]
+    lo_pts = [O] + [P(x, -y) for x, y in inner] + [T]
+    c1 = geo.addSpline(up_pts)
+    c8 = geo.addSpline(lo_pts)
+
+    s_up = geo.addPlaneSurface([geo.addCurveLoop([c1, c2, c3, c4, -c9])])
+    s_lo = geo.addPlaneSurface([geo.addCurveLoop([c8, c7, c6, -c5, -c9])])
+    airfoil_curves = (c1, c8)
+    for c in airfoil_curves:
+        tfc(c, N_AF + 1, "Bump", args.bump)
+else:
+    N_FWD = args.nfwd
+    N_AFT = N_AF - N_FWD
+    x_sp = args.xsplit * CHORD
+
+    full_up = np.vstack(([0.0, 0.0], inner, [CHORD, 0.0]))
+    idx_exact = np.where(np.abs(full_up[:, 0] - x_sp) < 1e-9)[0]
+    if len(idx_exact) > 0:
+        y_sp = float(full_up[idx_exact[0], 1])
+    else:
+        y_sp = float(np.interp(x_sp, full_up[:, 0], full_up[:, 1]))
+
+    fwd_inner = inner[inner[:, 0] < x_sp - 1e-9]
+    aft_inner = inner[inner[:, 0] > x_sp + 1e-9]
+
+    Su = P(x_sp, y_sp)
+    Sl = P(x_sp, -y_sp)
+
+    up_fwd_pts = [O] + [P(x, y) for x, y in fwd_inner] + [Su]
+    up_aft_pts = [Su] + [P(x, y) for x, y in aft_inner] + [T]
+    lo_fwd_pts = [O] + [P(x, -y) for x, y in fwd_inner] + [Sl]
+    lo_aft_pts = [Sl] + [P(x, -y) for x, y in aft_inner] + [T]
+
+    c1_fwd = geo.addSpline(up_fwd_pts)
+    c1_aft = geo.addSpline(up_aft_pts)
+    c8_fwd = geo.addSpline(lo_fwd_pts)
+    c8_aft = geo.addSpline(lo_aft_pts)
+
+    s_up = geo.addPlaneSurface([geo.addCurveLoop([c1_fwd, c1_aft, c2, c3, c4, -c9])])
+    s_lo = geo.addPlaneSurface([geo.addCurveLoop([c8_fwd, c8_aft, c7, c6, -c5, -c9])])
+    airfoil_curves = (c1_fwd, c1_aft, c8_fwd, c8_aft)
+
+    poly_fwd = np.vstack(([0.0, 0.0], fwd_inner, [x_sp, y_sp]))
+    poly_aft = np.vstack(([x_sp, y_sp], aft_inner, [CHORD, 0.0]))
+    L_fwd = arc_length(poly_fwd)
+    L_aft = arc_length(poly_aft)
+
+    r_fwd = args.rfwd
+    ds_le, ds_sp_minus = geom_endpoints(L_fwd, N_FWD, r_fwd)
+    if args.raft is not None:
+        r_aft = args.raft
+    else:
+        r_aft = solve_growth(L_aft, N_AFT, ds_sp_minus)
+    ds_sp_plus, ds_te = geom_endpoints(L_aft, N_AFT, r_aft)
+
+    print(f"Split airfoil at x/c={args.xsplit:.3f} (x={x_sp:.5f} m): "
+          f"N_FWD={N_FWD}, N_AFT={N_AFT} (total {N_AF})")
+    print(f"  Fwd arc={L_fwd:.5f} m, r_fwd={r_fwd:.4f}: "
+          f"ds_LE/c={ds_le / CHORD:.5f}, ds_split-/c={ds_sp_minus / CHORD:.5f}")
+    print(f"  Aft arc={L_aft:.5f} m, r_aft={r_aft:.4f}: "
+          f"ds_split+/c={ds_sp_plus / CHORD:.5f}, ds_TE/c={ds_te / CHORD:.5f}")
+
+    for c in (c1_fwd, c8_fwd):
+        tfc(c, N_FWD + 1, "Progression", r_fwd)
+    for c in (c1_aft, c8_aft):
+        tfc(c, N_AFT + 1, "Progression", r_aft)
+
 s_wu = geo.addPlaneSurface([geo.addCurveLoop([c10, c11, -c12, -c2])])
 s_wl = geo.addPlaneSurface([geo.addCurveLoop([c10, c13, -c14, -c7])])
 base_surfaces = [s_up, s_lo, s_wu, s_wl]
 
-tfc = geo.mesh.setTransfiniteCurve
-for c in (c1, c8):
-    tfc(c, N_AF + 1, "Bump", args.bump)
 for c in (c3, c6):
     tfc(c, N_TOP + 1)
 for c in (c4, c5):
@@ -154,13 +264,13 @@ geo.extrude([(2, s) for s in base_surfaces], 0, 0, Z_THK,
             numElements=[1], heights=[1], recombine=True)
 geo.synchronize()
 
-patch_of_curve = {
-    c1: "airfoil", c8: "airfoil",
+patch_of_curve = {c: "airfoil" for c in airfoil_curves}
+patch_of_curve.update({
     c4: "inlet", c5: "inlet",
     c11: "outlet", c13: "outlet",
     c3: "farfield_top", c12: "farfield_top",
     c6: "farfield_bottom", c14: "farfield_bottom",
-}
+})
 interior_curves = {c2, c7, c9, c10}
 orig_curves = set(patch_of_curve) | interior_curves
 
@@ -225,4 +335,4 @@ print(f"Cells: C-blocks {2 * N_AF * N_NORM}, wake blocks {2 * N_WAKE * N_NORM}, 
 mesh_path.parent.mkdir(parents=True, exist_ok=True)
 gmsh.write(str(mesh_path))
 gmsh.finalize()
-print(f"\nWrote {mesh_path}")
+print(f"Wrote {mesh_path}")

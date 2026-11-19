@@ -1,0 +1,9 @@
+
+schemestudy/r1p00_a0/postProcessing/sampleAirfoil/4000/p_airfoilPatch.raw
+  faces on upper surface: 150   Cd_p total = 0.00773
+  x/c 0.00-0.02  Cd_p = +0.02910
+  x/c 0.02-0.05  Cd_p = -0.00766
+  x/c 0.05-0.10  Cd_p = -0.01163
+  x/c 0.10-0.20  Cd_p = -0.01274
+  x/c 0.20-0.50  Cd_p = +0.00299
+  x/c 0.50-1.00  Cd_p = +0.00766

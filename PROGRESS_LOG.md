@@ -88,3 +88,26 @@ No validated CFD simulation or aerodynamic results have been produced yet.
 ### Project status
 
 Phase 1, no-plasma CFD baseline. Currently in mesh-sensitivity and numerical-verification work. Experimental validation remains outstanding.
+
+## Session summary (Nov 2026)
+Setup: NACA0015 C-grid, OpenFOAM v2412 simpleFoam, kOmegaSST + Spalding, c=0.15 m, U=15 m/s, Re~1.5e5, span 0.002.
+Cd(a=0): 150pts 0.01906 | 300 0.01810 | 450 0.01712 | 600 0.01681 | bump0.06 0.01838 | bump0.25 0.01998
+Findings:
+- Iterative drift <=0.035% (results/window_drift.txt); y+ avg ~0.65, max ~2 in all cases.
+- Not mesh independent; 300->450 step > 150->300 (not asymptotic).
+- --bump = Gmsh Bump on c1/c8 (surface clustering). LE ds/c: 0.00063/0.00118/0.00223 (bump 0.06/0.12/0.25).
+- Cd split (results/cd_split.txt): Cd_p 0.00630/0.00698/0.00785 (bump 0.06/0.12/0.25), Cd_v flat ~0.0121.
+  kaf4: Cd_p 0.00573, Cd_v 0.01124 (split total 0.01697 vs solver 0.01681, 1% gap unexplained).
+- Bump sensitivity is pressure drag; nose friction is NOT the cause (results/cf_by_region.txt).
+Open: cdp_raw.py on baseline; add sampleAirfoil to other cases; Cd_p by chord region; custom curve only if justified;
+      checkMesh counts; residuals; wake/N_NORM sensitivity; experimental comparison (Re caveat).
+Method notes: ESI forces needs system/forcesSplit with top-level entries; -func forces(...) does not work; wall p is zeroGradient.
+Cd_p by region (results/cdp_owner.txt, validated vs forces): bump0.25-bump0.06 diff 0.00154 is ~all in x/c<10%;
+aft half (x/c>50%) changes <=0.0004 in every case. LE and TE spacing are collinear across the 4 meshes -> need decoupled test.
+Next: split c1/c8 at x/c=0.10, vary points in forward 10% only (32/48/64 per surface), aft fixed, N_AF=150.
+Note: sampleAirfoil uses old 'sampledSurfaces' (v2412 wants 'surfaces'); cdp_owner.py needs no sampling.
+Split-curve test: mesh/build_cgrid_2d.py now has --nfwd (split at x/c=0.10, progression r_fwd=1.04 forward, aft ratio matched for continuous ds).
+nfwd 32/48/64, 150 pts, 34,500 cells each. LE ds/c 0.00196/0.00088/0.00043; TE ds/c 0.0089/0.0133/0.0188. Compare against each other, not the old baseline.
+Mirror check in generator is too strict at 1e-9 (original fails too; ~420 unmatched at 1e-7). Gate on Cl(alpha=0)~0 instead.
+Run via scripts/run_nfwd.sh (detached, setsid nohup); results via scripts/analyze_nfwd.sh (refuses to run until 4000/p exists in all three).
+Lesson: never run post-processing on cases mid-run; forces reads the latest time dir.

@@ -25,3 +25,12 @@ naca0015_cgrid_case/constant/polyMesh/
 schemestudy/
 !mesh/naca0015_cgrid_r1p00.msh
 *.msh
+[1-9]*/
+processor*/
+postProcessing/
+VTK/
+*.msh
+*.bak
+__pycache__/
+archive/
+nfwd_study/*/constant/polyMesh/

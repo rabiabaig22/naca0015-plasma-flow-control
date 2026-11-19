@@ -1,0 +1,16 @@
+schemestudy/r1p00_a4: n_up=151  chord=0.1500
+  LE first 3 ds/c: ['0.00118', '0.00129', '0.00142']
+  TE last 3 ds/c:  ['0.00253', '0.00216', '0.00165']
+  max ds/c = 0.00936 at x/c = 0.494
+oneatatime2/bump006_a4: n_up=151  chord=0.1500
+  LE first 3 ds/c: ['0.00063', '0.00070', '0.00078']
+  TE last 3 ds/c:  ['0.00196', '0.00158', '0.00107']
+  max ds/c = 0.00998 at x/c = 0.498
+oneatatime2/bump025_a4: n_up=151  chord=0.1500
+  LE first 3 ds/c: ['0.00223', '0.00240', '0.00258']
+  TE last 3 ds/c:  ['0.00349', '0.00316', '0.00269']
+  max ds/c = 0.00861 at x/c = 0.498
+oneatatime2/kaf4_a4: n_up=601  chord=0.1500
+  LE first 3 ds/c: ['0.00028', '0.00029', '0.00030']
+  TE last 3 ds/c:  ['0.00044', '0.00040', '0.00034']
+  max ds/c = 0.00234 at x/c = 0.499

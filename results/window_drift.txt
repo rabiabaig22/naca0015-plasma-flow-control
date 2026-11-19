@@ -1,0 +1,16 @@
+
+alpha=0  (prev 500 -> last 500)
+schemestudy/r1p00_a0               dCd +0.000%  dCl +0.000%
+oneatatime/kaf2_a0                 dCd +0.000%  dCl +0.000%
+oneatatime2/kaf3_a0                dCd -0.015%  dCl +0.000%
+oneatatime2/kaf4_a0                dCd -0.028%  dCl +0.000%
+oneatatime2/bump006_a0             dCd +0.001%  dCl +0.000%
+oneatatime2/bump025_a0             dCd +0.000%  dCl +0.000%
+
+alpha=4  (prev 500 -> last 500)
+schemestudy/r1p00_a4               dCd -0.011%  dCl -0.001%
+oneatatime/kaf2_a4                 dCd +0.007%  dCl -0.001%
+oneatatime2/kaf3_a4                dCd -0.010%  dCl +0.001%
+oneatatime2/kaf4_a4                dCd -0.035%  dCl +0.003%
+oneatatime2/bump006_a4             dCd -0.004%  dCl -0.000%
+oneatatime2/bump025_a4             dCd +0.007%  dCl +0.000%

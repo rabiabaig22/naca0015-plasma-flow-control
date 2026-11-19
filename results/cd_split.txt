@@ -1,0 +1,4 @@
+schemestudy/r1p00_a0: file=schemestudy/r1p00_a0/postProcessing/forcesSplit/0/force.dat  span=0.0020  Cd_p=0.00698  Cd_v=0.01211  Cd=0.01909
+oneatatime2/bump006_a0: file=oneatatime2/bump006_a0/postProcessing/forcesSplit/0/force.dat  span=0.0020  Cd_p=0.00630  Cd_v=0.01208  Cd=0.01839
+oneatatime2/bump025_a0: file=oneatatime2/bump025_a0/postProcessing/forcesSplit/0/force.dat  span=0.0020  Cd_p=0.00785  Cd_v=0.01210  Cd=0.01995
+oneatatime2/kaf4_a0: file=oneatatime2/kaf4_a0/postProcessing/forcesSplit/0/force.dat  span=0.0020  Cd_p=0.00573  Cd_v=0.01124  Cd=0.01697

@@ -1,0 +1,3 @@
+nfwd_study/nfwd32_a0: file=nfwd_study/nfwd32_a0/postProcessing/forcesSplit/0/force.dat  span=0.0020  Cd_p=0.00698  Cd_v=0.01199  Cd=0.01897
+nfwd_study/nfwd48_a0 no force.dat found
+nfwd_study/nfwd64_a0 no force.dat found
