@@ -34,3 +34,13 @@ VTK/
 __pycache__/
 archive/
 nfwd_study/*/constant/polyMesh/
+alpha_*/
+cgrid_alpha_*/
+meshstudy/
+nfwd_study/
+oneatatime/
+oneatatime2/
+sweep/
+sweep_chain/
+testCase/
+nfwd.out
