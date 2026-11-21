@@ -102,3 +102,11 @@ Ncrit 9 is a quiet-tunnel bound. XFOIL 6.99 from apt crashed (SIGFPE), so a surr
 4 deg lies between the two references. At 8 deg the CFD Cl is about 17% below both and the
 4-8 deg lift slope (0.054/deg) is about half the reference slope, so the CFD is not yet validated.
 Open checks: y+, domain size, Cp at 8 deg. NeuralFoil is a surrogate with its own uncertainty.
+
+## Setup checks (sstlm a08, lower relaxation)
+- y+ on airfoil: min 0.062, average 0.75, max 2.6, so the wall is resolved.
+- Force coefficients: liftDir/dragDir are perpendicular/parallel to U at 8 deg, Aref = 0.0003, magUInf = 15.
+- Domain: 20 chords upstream/above/below, 26 downstream. Estimated circulation effect on Cl about 2%.
+- Mesh: 34,500 cells. Surface resolution and mesh convergence not yet tested.
+- The NeuralFoil reference is a surrogate and may be inaccurate (its 4 deg Cl exceeds the inviscid estimate),
+  so the comparison above is indicative only. Experimental data is needed for validation.
