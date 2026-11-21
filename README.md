@@ -88,3 +88,17 @@ At 14 deg Cl still swings between about 0.64 and 1.02, so the flow is probably
 physically unsteady near stall and steady simpleFoam cannot give a single value.
 The settled 4 and 8 deg values are not yet validated against experimental data.
 Fully turbulent values for comparison: Cl 0.351 (4 deg), 0.696 (8 deg), 0.985 (14 deg).
+
+## Comparison with NeuralFoil (surrogate for XFOIL, Re = 150000, scripts/neuralfoil_ref.py)
+Inlet Tu is about 0.5% (k = 0.0084375, U = 15 m/s), roughly Ncrit 4.3 by Mack's correlation;
+Ncrit 9 is a quiet-tunnel bound. XFOIL 6.99 from apt crashed (SIGFPE), so a surrogate was used.
+
+| alpha | Cl fully turbulent | Cl kOmegaSSTLM | NeuralFoil N=4.3 | NeuralFoil N=9 |
+|---|---|---|---|---|
+| 4  | 0.351 | 0.523 | 0.454 | 0.628 |
+| 8  | 0.696 | 0.736 | 0.887 | 0.902 |
+| 14 | 0.985 | unsteady | 1.063 | 1.147 |
+
+4 deg lies between the two references. At 8 deg the CFD Cl is about 17% below both and the
+4-8 deg lift slope (0.054/deg) is about half the reference slope, so the CFD is not yet validated.
+Open checks: y+, domain size, Cp at 8 deg. NeuralFoil is a surrogate with its own uncertainty.
