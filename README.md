@@ -75,3 +75,16 @@ Result: the cycle disappeared. Over iterations 5500-6000 Cl = 0.5226 (range 0.51
 ## Computing environment
 OpenFOAM v2412, Gmsh 4.14.0, Python 3.14.4, NumPy 2.3.5, Matplotlib 3.10.7,
 Ubuntu on WSL2, ParaView.
+
+## Lower-relaxation results (p 0.2; U, k, omega, ReThetat, gammaInt 0.5; iterations 5500-6000)
+| alpha | Cl mean | Cl min-max | Cd mean | Status |
+|---|---|---|---|---|
+| 4  | 0.5226 | 0.5195-0.5272 | 0.01716 | settled (+-0.4%) |
+| 8  | 0.7360 | 0.7342-0.7388 | 0.02297 | settled (+-0.3%) |
+| 14 | 0.8422 | 0.6423-1.0234 | 0.1493  | unsteady, not a converged value |
+
+The 4 and 8 deg oscillations seen with the original relaxation factors were numerical.
+At 14 deg Cl still swings between about 0.64 and 1.02, so the flow is probably
+physically unsteady near stall and steady simpleFoam cannot give a single value.
+The settled 4 and 8 deg values are not yet validated against experimental data.
+Fully turbulent values for comparison: Cl 0.351 (4 deg), 0.696 (8 deg), 0.985 (14 deg).
