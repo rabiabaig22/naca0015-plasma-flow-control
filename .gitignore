@@ -52,3 +52,6 @@ log.*
 *.out
 *.foam
 constant/polyMesh/
+**/constant/polyMesh/
+**/constant/polyMesh_previous_import/
+README.old.md

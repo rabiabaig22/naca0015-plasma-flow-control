@@ -1,0 +1,4 @@
+alpha,model,window,Cl_mean,Cl_min,Cl_max,Cd_mean,Cd_min,Cd_max
+4,kOmegaSSTLM,3000-end,0.4875,0.4556,0.5141,0.01723,0.01559,0.01841
+8,kOmegaSSTLM,3000-end,0.7212,0.7036,0.7418,0.02373,0.02164,0.02655
+14,kOmegaSSTLM,3000-end,0.8474,0.0451,1.4137,0.24368,0.10059,0.41583

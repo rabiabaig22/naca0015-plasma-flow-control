@@ -24,8 +24,8 @@ transition-model study.
 - sstlm_4angle_nfwd48/: kOmegaSSTLM cases at 0, 4, 8, 14 deg.
 - scripts/: run scripts, e.g. scripts/run_sstlm_one.sh <angle>.
 - Meshes (constant/polyMesh) are not tracked in git.
-  Regenerate with: <ADD MESH COMMAND/SCRIPT HERE>.
-- Current mesh: <ADD CELL COUNT, TOPOLOGY (C-grid), first-cell height>.
+  Regenerate with: not yet documented (see mesh/ for the generation scripts).
+- Current mesh: not yet documented.
 
 ## Fully turbulent baseline (k-omega SST, nfwd48 mesh)
 Final iteration values, Cl / Cd:
@@ -50,20 +50,20 @@ Statistics over iterations 3000-4000:
 | 8  | 0.7212 | 0.704-0.742 | 0.02373 | 0.0216-0.0266 |
 | 14 | 0.8328 | 0.045-1.414 | 0.2314  | 0.101-0.403   |
 
-Cl and Cd oscillate at all angles, most strongly at 14 deg (switching between
+With the original relaxation factors, Cl and Cd oscillate at all angles, most strongly at 14 deg (switching between
 attached and separated flow). These are not converged steady values.
 
-a04 limit cycle: regular cycle of about 60 iterations, Cl 0.46-0.51. The mean over
+a04 limit cycle (original relaxation, later shown to be numerical): regular cycle of about 60 iterations, Cl 0.46-0.51. The mean over
 8 whole cycles (iterations 3500-3979) is Cl = 0.4846. This is a pseudo-time mean and
 should not be compared with experiment as a steady value.
 
 Relaxation test (a04): continued from iteration 4000 to 6000 with lower factors
 (p 0.2; U, k, omega, ReThetat, gammaInt 0.5; previously p 0.3 and 0.7).
-Result: <FILL IN AFTER RUN>.
+Result: the cycle disappeared. Over iterations 5500-6000 Cl = 0.5226 (range 0.5195-0.5272, about +-0.4%) and Cd = 0.01716. The oscillation appears to have been numerical (relaxation-dependent). The settled value is not yet validated against data. The settled Cl is about 8% above the old cycle mean (0.4846).
 
 ## Current limitations
 - Transition-model runs are unsteady in steady mode; a14 especially.
-- Wall resolution (y+) has not been assessed: <ADD y+ RESULT>.
+- Wall resolution (y+) has not been assessed: not yet checked.
 - No comparison with experimental data at Re = 150,000 yet.
 
 ## Next steps

@@ -1,0 +1,3 @@
+nfwd_study/nfwd32_a0: file=nfwd_study/nfwd32_a0/postProcessing/forcesSplit/0/force.dat  span=0.0020  Cd_p=0.00700  Cd_v=0.01199  Cd=0.01898
+nfwd_study/nfwd48_a0: file=nfwd_study/nfwd48_a0/postProcessing/forcesSplit/0/force.dat  span=0.0020  Cd_p=0.00525  Cd_v=0.01169  Cd=0.01694
+nfwd_study/nfwd64_a0: file=nfwd_study/nfwd64_a0/postProcessing/forcesSplit/0/force.dat  span=0.0020  Cd_p=0.00485  Cd_v=0.01142  Cd=0.01627
