@@ -1,0 +1,72 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       polyBoundaryMesh;
+    location    "constant/polyMesh";
+    object      boundary;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+7
+(
+    front
+    {
+        type            empty;
+        physicalType    patch;
+        nFaces          34500;
+        startFace       68531;
+    }
+    airfoil
+    {
+        type            wall;
+        physicalType    patch;
+        nFaces          300;
+        startFace       103031;
+    }
+    farfield_top
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          140;
+        startFace       103331;
+    }
+    inlet
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          220;
+        startFace       103471;
+    }
+    back
+    {
+        type            empty;
+        physicalType    patch;
+        nFaces          34500;
+        startFace       103691;
+    }
+    farfield_bottom
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          140;
+        startFace       138191;
+    }
+    outlet
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          138;
+        startFace       138331;
+    }
+)
+
+// ************************************************************************* //

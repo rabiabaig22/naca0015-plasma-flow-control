@@ -44,3 +44,11 @@ sweep/
 sweep_chain/
 testCase/
 nfwd.out
+# OpenFOAM outputs
+[1-9]*/
+processor*/
+postProcessing/
+log.*
+*.out
+*.foam
+constant/polyMesh/
