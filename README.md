@@ -110,3 +110,16 @@ Open checks: y+, domain size, Cp at 8 deg. NeuralFoil is a surrogate with its ow
 - Mesh: 34,500 cells. Surface resolution and mesh convergence not yet tested.
 - The NeuralFoil reference is a surrogate and may be inaccurate (its 4 deg Cl exceeds the inviscid estimate),
   so the comparison above is indicative only. Experimental data is needed for validation.
+
+## Comparison with Sandia SAND80-2114 (NACA 0015, Re = 160000, results/ref_sandia_re160k.csv)
+The pre-stall values in that table are computed (Eppler/PROFILE), not measured; values were
+read from OCR of the PDF and must be checked against Table 3. Measured data exist only at Re >= 0.36e6.
+
+| alpha | Cl ref | Cl fully turbulent | Cl kOmegaSSTLM (48 mesh) |
+|---|---|---|---|
+| 4 | 0.440 | 0.351 (-20%) | 0.523 (+19%) |
+| 8 | 0.785 | 0.696 (-11%) | 0.736 (-6%); 0.705 (-10%) on 72-cell-level mesh |
+
+Cd is 19-31% above the reference for the transition runs. The pre-set tolerance (Cl 5%, Cd 15%)
+is not met, so the baseline is NOT validated. The reference predicts stall near 10 deg, consistent
+with the unsteady a14 runs.
