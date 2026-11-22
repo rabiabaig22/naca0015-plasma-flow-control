@@ -123,3 +123,15 @@ read from OCR of the PDF and must be checked against Table 3. Measured data exis
 Cd is 19-31% above the reference for the transition runs. The pre-set tolerance (Cl 5%, Cd 15%)
 is not met, so the baseline is NOT validated. The reference predicts stall near 10 deg, consistent
 with the unsteady a14 runs.
+
+## Mesh sensitivity of the transition model (8 deg, lower relaxation, results/mesh_study_sstlm_a08.csv)
+| level | cells | Cl | Cd |
+|---|---|---|---|
+| r0p70_nfwd34 | 18,200 | 0.6791 | 0.02193 |
+| r1p00_nfwd48 | 34,500 | 0.7360 | 0.02297 |
+| r1p50_nfwd72 | 72,750 | 0.7048 | 0.02525 |
+
+Cl is non-monotonic (spread about +-4% around 0.71) and Cd increases at every refinement, so the
+solution is not in the asymptotic range and no Richardson extrapolation is reported.
+The 96-level mesh (r2p00_nfwd96) failed checkMesh (zero-area faces, negative volumes) and was not run.
+Cl is 10-14% below the Sandia Re = 160k reference (0.785) on all three meshes.
