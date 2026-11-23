@@ -11,7 +11,7 @@ boundaryField
 {
     airfoil
     {
-        type            nutLowReWallFunction;
+        type            nutkWallFunction;
         value           uniform 0;
     }
     inlet

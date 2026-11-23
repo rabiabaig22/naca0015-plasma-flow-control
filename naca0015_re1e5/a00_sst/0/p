@@ -15,8 +15,7 @@ boundaryField
     }
     inlet
     {
-        type            freestreamPressure;
-        freestreamValue uniform 0;
+        type            zeroGradient;
     }
     outlet
     {
@@ -25,13 +24,11 @@ boundaryField
     }
     patch4
     {
-        type            freestreamPressure;
-        freestreamValue uniform 0;
+        type            zeroGradient;
     }
     patch5
     {
-        type            freestreamPressure;
-        freestreamValue uniform 0;
+        type            zeroGradient;
     }
     front
     {
