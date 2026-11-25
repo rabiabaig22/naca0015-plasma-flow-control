@@ -60,3 +60,4 @@ log.*
 __pycache__/
 *.pyc
 :00.bl
+phase2_plasma_sweep/
