@@ -55,3 +55,7 @@ constant/polyMesh/
 **/constant/polyMesh/
 **/constant/polyMesh_previous_import/
 README.old.md
+phase2_sweep/
+mesh_check_sstlm/
+wake_round/
+naca0015_re1e5/
