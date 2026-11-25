@@ -1,0 +1,55 @@
+/*--------------------------------*- C++ -*----------------------------------*  =========                 |
+  \\      /  F i e l d         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  v2412
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    object      ReThetat;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 0 0 0 0];
+
+internalField   uniform 790.9;
+
+boundaryField
+{
+    inlet
+    {
+        type            freestream;
+        freestreamValue uniform 790.9;
+    }
+    outlet
+    {
+        type            freestream;
+        freestreamValue uniform 790.9;
+    }
+    farfield_top
+    {
+        type            freestream;
+        freestreamValue uniform 790.9;
+    }
+    farfield_bottom
+    {
+        type            freestream;
+        freestreamValue uniform 790.9;
+    }
+    airfoil
+    {
+        type            zeroGradient;
+    }
+    front
+    {
+        type            empty;
+    }
+    back
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

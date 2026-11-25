@@ -1,0 +1,2 @@
+sstlm_a14_urans 0.0162932 729
+sstlm_a08_urans 0.0198644 565
