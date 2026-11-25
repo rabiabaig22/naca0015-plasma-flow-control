@@ -1,0 +1,8 @@
+processor*/
+VTK/
+__pycache__/
+*.bak
+log.*
+[1-9]*/
+0.[0-9]*/
+*.foam

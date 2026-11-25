@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Airfoil parameters
-chord = 0.15       # metres
+chord = 0.1       # metres
 thickness = 0.15   # 15% of chord
 n = 201            # points along each surface distribution
 
@@ -43,7 +43,7 @@ plt.plot(x, -yt, label="Lower surface")
 plt.axis("equal")
 plt.xlabel("x (m)")
 plt.ylabel("y (m)")
-plt.title("NACA 0015, chord = 0.15 m")
+plt.title("NACA 0015, chord = 0.1 m")
 plt.grid(True)
 plt.legend()
 plt.tight_layout()

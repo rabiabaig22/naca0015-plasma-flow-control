@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://www.openfoam.com
+    \\  /    A nd           | Version:  v2412
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+
+sampleAirfoil
+{
+    type            sampledSurfaces;
+    libs            ("libsampling.so");
+
+    writeControl    writeTime;
+
+    surfaceFormat   raw;
+    interpolationScheme cellPatchConstrained;
+    fields          (p);
+
+    surfaces
+    {
+        airfoilPatch
+        {
+            type            patch;
+            patches         (airfoil);
+            interpolate     false;
+        }
+    }
+}
+
+// ************************************************************************* //

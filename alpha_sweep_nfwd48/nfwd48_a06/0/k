@@ -1,0 +1,13 @@
+FoamFile { version 2.0; format ascii; class volScalarField; object k; }
+dimensions      [0 2 -2 0 0 0 0];
+internalField   uniform 0.0084375;
+boundaryField
+{
+    inlet           { type freestream; freestreamValue uniform 0.0084375; }
+    outlet          { type freestream; freestreamValue uniform 0.0084375; }
+    farfield_top    { type freestream; freestreamValue uniform 0.0084375; }
+    farfield_bottom { type freestream; freestreamValue uniform 0.0084375; }
+    airfoil         { type kLowReWallFunction; value uniform 1e-10; }
+    front           { type empty; }
+    back            { type empty; }
+}

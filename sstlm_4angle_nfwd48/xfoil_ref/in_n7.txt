@@ -1,0 +1,19 @@
+NACA 0015
+PANE
+OPER
+VISC 150000
+MACH 0
+ITER 800
+VPAR
+N 7
+
+PACC
+polar_n7.txt
+
+ALFA 4
+DUMP dump_a4_n7.txt
+ALFA 10
+DUMP dump_a10_n7.txt
+PACC
+
+QUIT

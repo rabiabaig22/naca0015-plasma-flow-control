@@ -1,0 +1,22 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object forcesSplit;
+}
+type            forces;
+libs            ("libforces.so");
+writeControl    timeStep;
+writeInterval   1;
+patches         (airfoil);
+rho             rhoInf;
+rhoInf          1.225;
+CofR            (0 0 0);
+bins
+{
+    binModel    singleDirectionUniformBin;
+    nBin        50;
+    direction   (1 0 0);
+    cumulative  no;
+}

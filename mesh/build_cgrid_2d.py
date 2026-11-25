@@ -22,7 +22,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--csv", default=str(project / "naca0015_coordinates.csv"))
 ap.add_argument("--out", default=None)
 ap.add_argument("--refine", type=float, default=1.0)
-ap.add_argument("--yfirst", type=float, default=3.0e-5)
+ap.add_argument("--yfirst", type=float, default=1.2e-5)
 ap.add_argument("--growth", type=float, default=1.15)
 ap.add_argument("--bump", type=float, default=0.12)
 ap.add_argument("--nfwd", type=int, default=None,
@@ -50,10 +50,10 @@ elif args.nfwd is not None:
 else:
     mesh_path = project / "mesh" / f"naca0015_cgrid_r{tag}.msh"
 
-CHORD = 0.15
+CHORD = 0.1
 R = args.rfar * CHORD
-X_OUT = max(26.0, args.rfar + 6.0) * CHORD
-Z_THK = 0.002
+X_OUT = max(25.0, args.rfar + 5.0) * CHORD
+Z_THK = 0.01
 
 kaf = args.kaf or f
 kwake = args.kwake or f
