@@ -45,3 +45,18 @@ log.*
 [0-9]*.[0-9]*/
 __pycache__/
 *.pyc
+
+# OpenFOAM meshes, solver time directories, parallel partitions, logs, and archives
+*.msh
+*polyMesh*
+processor*
+VTK/
+log.*
+*.log
+*.out
+*.tar.gz
+*.tar.gz.tmp
+[0-9]*.[0-9]*/
+__pycache__/
+*.pyc
+:00.bl
