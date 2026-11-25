@@ -1,61 +1,38 @@
-# Python cache and virtual environments
+# --- OpenFOAM heavy solver outputs & parallel partitions ---
+processor*/
+VTK/
+dynamicCode/
+postProcessing/
+log.*
+*.OpenFOAM
+*.foam
+DONE
+
+# --- Numeric time directories (keep 0/ and 0.orig/) ---
+/[1-9]*/
+/0.[0-9]*/
+**/[1-9]*/
+**/0.[0-9]*/
+!0/
+!0.orig/
+
+# --- Generated Phase 2 sweep directories & binary model artifacts ---
+phase2_plasma_sweep/plasma_*/
+phase2_plasma_sweep/*.tar.gz
+surrogate_models/*.joblib
+
+# --- Python & OS artifacts ---
 __pycache__/
 *.py[cod]
-.venv/
-venv/
+.ipynb_checkpoints/
+.DS_Store
 
-# Local backup files
-*.bak
-*~
-
-# OpenFOAM generated outputs
-postProcessing/
+# OpenFOAM solver time directories, parallel partitions, logs, and cloud archives
+processor*
 VTK/
-processor*/
-dynamicCode/
-*.foam
-*.log
 log.*
-*.gz
-
-# Generated numerical time directories
-[1-9]*/
-!0/
-naca0015_cgrid_case/constant/polyMesh/
-schemestudy/
-!mesh/naca0015_cgrid_r1p00.msh
-*.msh
-[1-9]*/
-processor*/
-postProcessing/
-VTK/
-*.msh
-*.bak
+*.tar.gz
+*.tar.gz.tmp
+[0-9]*.[0-9]*/
 __pycache__/
-archive/
-nfwd_study/*/constant/polyMesh/
-alpha_*/
-cgrid_alpha_*/
-meshstudy/
-nfwd_study/
-oneatatime/
-oneatatime2/
-sweep/
-sweep_chain/
-testCase/
-nfwd.out
-# OpenFOAM outputs
-[1-9]*/
-processor*/
-postProcessing/
-log.*
-*.out
-*.foam
-constant/polyMesh/
-**/constant/polyMesh/
-**/constant/polyMesh_previous_import/
-README.old.md
-phase2_sweep/
-mesh_check_sstlm/
-wake_round/
-naca0015_re1e5/
+*.pyc
