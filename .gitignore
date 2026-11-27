@@ -59,3 +59,10 @@ log.*
 [0-9]*.[0-9]*/
 __pycache__/
 *.pyc
+
+# Amended Phase 1 & Phase 2 heavy simulation outputs
+phase1_re100k_sweep/
+phase1_c010_template/constant/polyMesh/
+*.msh
+*.tar.gz
+*.log
