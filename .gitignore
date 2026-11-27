@@ -66,3 +66,5 @@ phase1_c010_template/constant/polyMesh/
 *.msh
 *.tar.gz
 *.log
+phase2_re100k_sweep/baseline_*/
+phase2_re100k_sweep/plasma_*/
