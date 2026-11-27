@@ -1,137 +1,85 @@
-# NACA 0015 Aerodynamic Simulation
+# NACA 0015 Active Flow Control via DBD Plasma Actuators ($Re = 100,000$)
 
-## Project Overview
-CFD baseline for a NACA 0015 airfoil using Python, Gmsh and OpenFOAM (v2412).
-The longer-term goal is aerodynamic flow control with dielectric barrier discharge
-(DBD) plasma actuators. The current stage is a no-plasma baseline: a fully turbulent
-k-omega SST angle-of-attack sweep and a k-omega SST gamma-ReTheta (kOmegaSSTLM)
-transition-model study.
+Computational Fluid Dynamics (CFD), Physics-Informed Neural Network (PINN) surrogate modeling, and wind-tunnel validation pipeline for Dielectric Barrier Discharge (DBD) plasma stall control on a **NACA 0015** airfoil ($c = 0.10\text{ m}$, $Re = 100,000$) using OpenFOAM (v2412), Gmsh, Python, scikit-learn, and PyTorch.
 
-## Airfoil and flow conditions
-| Parameter | Value |
-|---|---|
-| Airfoil | NACA 0015, closed trailing edge, cosine spacing |
-| Chord | 0.15 m |
-| Freestream velocity | 15 m/s |
-| Kinematic viscosity | 1.5e-5 m2/s |
-| Reynolds number | 150,000 |
-| Solver | simpleFoam (steady, incompressible RANS) |
+---
 
-## Repository layout
-- archive/first_generation/: first prism-mesh case and mesh scripts (extruded
-  2D prism mesh, 93,604 cells, gmshToFoam, checkMesh OK). Kept for reference.
-- alpha_sweep_nfwd48/: fully turbulent k-omega SST sweep (nfwd48 mesh).
-- sstlm_4angle_nfwd48/: kOmegaSSTLM cases at 0, 4, 8, 14 deg.
-- scripts/: run scripts, e.g. scripts/run_sstlm_one.sh <angle>.
-- Meshes (constant/polyMesh) are not tracked in git.
-  Regenerate with: not yet documented (see mesh/ for the generation scripts).
-- Current mesh: not yet documented.
+## 1. Physical & Numerical Specifications ($Re = 100,000$)
 
-## Fully turbulent baseline (k-omega SST, nfwd48 mesh)
-Final iteration values, Cl / Cd:
+| Parameter | Value | Notes |
+| :--- | :--- | :--- |
+| **Airfoil Profile** | NACA 0015 (sharp TE) | Generated via `generate_naca0015.py` |
+| **Chord Length ($c$)** | $0.10\text{ m}$ ($100\text{ mm}$) | Span extrusion $\Delta z = 0.01\text{ m}$, $A_{\text{ref}} = 0.001\text{ m}^2$ |
+| **Freestream Velocity ($U_\infty$)** | $15.0\text{ m/s}$ | Kinematic viscosity $\nu = 1.5 \times 10^{-5}\text{ m}^2/\text{s}$ |
+| **Reynolds Number ($Re$)** | $100,000$ | Transitional / post-stall separation regime |
+| **Computational Grid** | Structured 2D C-Grid | `mesh/build_cgrid_2d.py` ($36,500$ hexahedra, $20c$ vertical, $25c$ wake) |
+| **Wall Resolution ($y^+$)** | $y^+ < 1.0$ | First-cell height $\Delta y_1 = 2.0 \times 10^{-5}\text{ m}$, growth ratio $1.12$ |
+| **Phase 1 Turbulence Model** | $k\text{-}\omega\text{ SST}$ | Steady `simpleFoam` (`2000` iterations, trailing `500`-iteration average) |
+| **Phase 2 Transient Solver** | `pimpleFoam` + `fvOptions` | Unsteady baseline and active DBD plasma cases across 8 MPI cores |
 
-| alpha (deg) | Cl / Cd |
-|---|---|
-| 0  | 0.000 / 0.0169 |
-| 4  | 0.351 / 0.0185 |
-| 8  | 0.696 / 0.0241 |
-| 14 | 0.985 / 0.0551 |
+---
 
-## kOmegaSSTLM 4-angle study
-Setup: steady simpleFoam, kOmegaSSTLM (ReThetat, gammaInt), 4000 iterations, each
-case started from the fully turbulent solution above.
+## 2. Four-Phase Execution Pipeline
 
-Status: preliminary. The steady solver does not settle with the transition model.
-Statistics over iterations 3000-4000:
+### Phase 1: Steady Baseline Aerodynamic Validation ($\alpha \in [0^\circ, 20^\circ]$)
+Establishes the unactuated steady polar across `0, 4, 8, 10, 12, 14, 15, 16, 18, 20` deg in `phase1_re100k_sweep/` and benchmarks lift, drag, stall angle, and peak $C_L$ against **NeuralFoil** ($N_{\text{crit}} = 9.0$ and $N_{\text{crit}} = 4.3$).
 
-| alpha | Cl mean | Cl min-max | Cd mean | Cd min-max |
-|---|---|---|---|---|
-| 4  | 0.4875 | 0.456-0.514 | 0.01723 | 0.0156-0.0184 |
-| 8  | 0.7212 | 0.704-0.742 | 0.02373 | 0.0216-0.0266 |
-| 14 | 0.8328 | 0.045-1.414 | 0.2314  | 0.101-0.403   |
+* `generate_naca0015.py` — Generates NACA 0015 airfoil surface geometry for $c = 0.10\text{ m}$.
+* `mesh/build_cgrid_2d.py` — Builds the $36,500$-cell structured C-grid (`y+ < 1.0`).
+* `validate_phase1_re100k.py` — Extracts converged $C_L$, $C_D$, $L/D$, and $y^+$ metrics, producing `phase1_re100k_validation_polar.png`.
+* `analyze_phase1_re100k_metrics.py` — Computes $\alpha_{\text{stall}}$, $C_{L,\max}$, and pre-stall / full-sweep Mean Absolute Percentage Error (MAPE) against NeuralFoil in `results/phase1_re100k_error_summary.csv`.
 
-With the original relaxation factors, Cl and Cd oscillate at all angles, most strongly at 14 deg (switching between
-attached and separated flow). These are not converged steady values.
+---
 
-a04 limit cycle (original relaxation, later shown to be numerical): regular cycle of about 60 iterations, Cl 0.46-0.51. The mean over
-8 whole cycles (iterations 3500-3979) is Cl = 0.4846. This is a pseudo-time mean and
-should not be compared with experiment as a steady value.
+### Phase 2: Transient DBD Plasma Actuation Sweep (90 Cases)
+Simulates unsteady flow separation and plasma-assisted reattachment in `phase2_re100k_sweep/` using `pimpleFoam` with the **Shyy / Jayaraman** phenomenological body-force model via OpenFOAM `fvOptions`:
 
-Relaxation test (a04): continued from iteration 4000 to 6000 with lower factors
-(p 0.2; U, k, omega, ReThetat, gammaInt 0.5; previously p 0.3 and 0.7).
-Result: the cycle disappeared. Over iterations 5500-6000 Cl = 0.5226 (range 0.5195-0.5272, about +-0.4%) and Cd = 0.01716. The oscillation appears to have been numerical (relaxation-dependent). The settled value is not yet validated against data. The settled Cl is about 8% above the old cycle mean (0.4846).
+$$E_0 = \frac{V_{\text{app}}}{d_{\text{gap}}}, \qquad \mathbf{f}_b = \alpha_{\text{coll}}\, \rho_c\, e\, \mathbf{E}(x,y)\,\delta(E > E_b)$$
 
-## Current limitations
-- Transition-model runs are unsteady in steady mode; a14 especially.
-- Wall resolution (y+) has not been assessed: not yet checked.
-- No comparison with experimental data at Re = 150,000 yet.
+with dielectric gap $d_{\text{gap}} = 2.0\text{ mm}$, breakdown threshold $E_b = 3.0 \times 10^6\text{ V/m}$ ($V_b = 3.0\text{ kV}$), discharge region $b = 5.0\text{ mm} \times a = 1.5\text{ mm}$, charge density $n_c = 10^{17}\text{ m}^{-3}$, and momentum coefficient:
 
-## Next steps
-1. Finish the relaxation test and decide between lower relaxation and transient pimpleFoam.
-2. Check y+ and mesh sensitivity.
-3. Compare Cl and Cd with published data at matching Reynolds number.
-4. Establish the validated no-plasma baseline before adding DBD plasma-actuator physics.
+$$C_\mu = \frac{F'_{b,\text{span}}}{\frac{1}{2}\rho U_\infty^2 c}$$
 
-## Computing environment
-OpenFOAM v2412, Gmsh 4.14.0, Python 3.14.4, NumPy 2.3.5, Matplotlib 3.10.7,
-Ubuntu on WSL2, ParaView.
+* **Sweep Matrix (90 Cases):**
+  * **6 Transient Baselines:** $\alpha \in \{10^\circ, 12^\circ, 14^\circ, 16^\circ, 18^\circ, 20^\circ\}$ at $V_{\text{app}} = 0\text{ kV}$.
+  * **84 Active Plasma Cases:** $\alpha \in [10^\circ, 20^\circ]$, $V_{\text{app}} \in \{7, 9, 11, 13, 15\}\text{ kV}$, frequency $f \in \{1000, 2000, 3000\}\text{ Hz}$, and placement $x/c \in \{0.03, 0.05, 0.10\}$.
+* **Scripts:**
+  * `generate_phase2_plasma_sweep.py` — Builds all 90 case directories, `fvOptions` force fields, `manifest.json`, and `phase2_re100k_sweep/run_sweep.sh`.
+  * `extract_phase2_re100k_dataset.py` — Computes analytical $C_\mu$ and baseline-paired gains ($\Delta C_L, \Delta C_D, \Delta(L/D)$) into `results/phase2_re100k_ml_dataset.csv`.
 
-## Lower-relaxation results (p 0.2; U, k, omega, ReThetat, gammaInt 0.5; iterations 5500-6000)
-| alpha | Cl mean | Cl min-max | Cd mean | Status |
-|---|---|---|---|---|
-| 4  | 0.5226 | 0.5195-0.5272 | 0.01716 | settled (+-0.4%) |
-| 8  | 0.7360 | 0.7342-0.7388 | 0.02297 | settled (+-0.3%) |
-| 14 | 0.8422 | 0.6423-1.0234 | 0.1493  | unsteady, not a converged value |
+---
 
-The 4 and 8 deg oscillations seen with the original relaxation factors were numerical.
-At 14 deg Cl still swings between about 0.64 and 1.02, so the flow is probably
-physically unsteady near stall and steady simpleFoam cannot give a single value.
-The settled 4 and 8 deg values are not yet validated against experimental data.
-Fully turbulent values for comparison: Cl 0.351 (4 deg), 0.696 (8 deg), 0.985 (14 deg).
+### Phase 3: PINN & Surrogate Modeling
+Trains and evaluates multi-output surrogates predicting $(C_L, C_D)$ from $(\alpha, V_{\text{app}}, f, x/c, C_\mu)$ via 5-fold cross-validation (`train_phase3_pinn_surrogate.py`):
 
-## Comparison with NeuralFoil (surrogate for XFOIL, Re = 150000, scripts/neuralfoil_ref.py)
-Inlet Tu is about 0.5% (k = 0.0084375, U = 15 m/s), roughly Ncrit 4.3 by Mack's correlation;
-Ncrit 9 is a quiet-tunnel bound. XFOIL 6.99 from apt crashed (SIGFPE), so a surrogate was used.
+* **Gaussian Process Regressor (GPR):** Matérn-$5/2$ + `WhiteKernel` (`scikit-learn`).
+* **Multi-Layer Perceptron (MLP):** Feedforward `tanh` baseline (`scikit-learn`).
+* **`AeroPlasmaPINN` (`PyTorch`):** Residual baseline + plasma-increment network with automatic differentiation (`torch.autograd.grad`) enforcing zero actuation below breakdown ($V_{\text{app}} \le 3.0\text{ kV}$), post-stall lift-gain monotonicity ($\partial C_L / \partial V_{\text{app}} \ge 0$ for $\alpha \ge 12^\circ, V_{\text{app}} > V_b$), and physical drag bounds.
+* **Outputs (`results/phase3_surrogate_models/`):** `aero_plasma_pinn.pt`, `sklearn_surrogates.joblib`, `phase3_cv_metrics.json`, and `phase3_pinn_surrogate_response.png`.
 
-| alpha | Cl fully turbulent | Cl kOmegaSSTLM | NeuralFoil N=4.3 | NeuralFoil N=9 |
-|---|---|---|---|---|
-| 4  | 0.351 | 0.523 | 0.454 | 0.628 |
-| 8  | 0.696 | 0.736 | 0.887 | 0.902 |
-| 14 | 0.985 | unsteady | 1.063 | 1.147 |
+---
 
-4 deg lies between the two references. At 8 deg the CFD Cl is about 17% below both and the
-4-8 deg lift slope (0.054/deg) is about half the reference slope, so the CFD is not yet validated.
-Open checks: y+, domain size, Cp at 8 deg. NeuralFoil is a surrogate with its own uncertainty.
+### Phase 4: Wind-Tunnel Experimental Validation Matrix
+Defines a 30-run experimental test protocol (`results/phase4_wind_tunnel_template.csv`) for a $100\text{ mm}$ NACA 0015 model with endplates ($D \ge 1.5c$) at $Re = 100,000$ across five blocks (`WT-A01..A10` baseline polar, `WT-B01..B06` post-stall voltage sweep, `WT-C01..C06` $x/c$ placement sweep, `WT-D01..D03` frequency sweep, and `WT-E01..E06` deep-stall recovery), evaluated against CFD and surrogate predictions in `compare_phase4_wind_tunnel.py`.
 
-## Setup checks (sstlm a08, lower relaxation)
-- y+ on airfoil: min 0.062, average 0.75, max 2.6, so the wall is resolved.
-- Force coefficients: liftDir/dragDir are perpendicular/parallel to U at 8 deg, Aref = 0.0003, magUInf = 15.
-- Domain: 20 chords upstream/above/below, 26 downstream. Estimated circulation effect on Cl about 2%.
-- Mesh: 34,500 cells. Surface resolution and mesh convergence not yet tested.
-- The NeuralFoil reference is a surrogate and may be inaccurate (its 4 deg Cl exceeds the inviscid estimate),
-  so the comparison above is indicative only. Experimental data is needed for validation.
+---
 
-## Comparison with Sandia SAND80-2114 (NACA 0015, Re = 160000, results/ref_sandia_re160k.csv)
-The pre-stall values in that table are computed (Eppler/PROFILE), not measured; values were
-read from OCR of the PDF and must be checked against Table 3. Measured data exist only at Re >= 0.36e6.
+## 3. Repository Structure
 
-| alpha | Cl ref | Cl fully turbulent | Cl kOmegaSSTLM (48 mesh) |
-|---|---|---|---|
-| 4 | 0.440 | 0.351 (-20%) | 0.523 (+19%) |
-| 8 | 0.785 | 0.696 (-11%) | 0.736 (-6%); 0.705 (-10%) on 72-cell-level mesh |
-
-Cd is 19-31% above the reference for the transition runs. The pre-set tolerance (Cl 5%, Cd 15%)
-is not met, so the baseline is NOT validated. The reference predicts stall near 10 deg, consistent
-with the unsteady a14 runs.
-
-## Mesh sensitivity of the transition model (8 deg, lower relaxation, results/mesh_study_sstlm_a08.csv)
-| level | cells | Cl | Cd |
-|---|---|---|---|
-| r0p70_nfwd34 | 18,200 | 0.6791 | 0.02193 |
-| r1p00_nfwd48 | 34,500 | 0.7360 | 0.02297 |
-| r1p50_nfwd72 | 72,750 | 0.7048 | 0.02525 |
-
-Cl is non-monotonic (spread about +-4% around 0.71) and Cd increases at every refinement, so the
-solution is not in the asymptotic range and no Richardson extrapolation is reported.
-The 96-level mesh (r2p00_nfwd96) failed checkMesh (zero-area faces, negative volumes) and was not run.
-Cl is 10-14% below the Sandia Re = 160k reference (0.785) on all three meshes.
+```text
+naca0015-baseline/
+├── generate_naca0015.py                 # NACA 0015 geometry generator (c = 0.10 m)
+├── mesh/
+│   └── build_cgrid_2d.py                # Structured C-grid generator (36,500 hex cells, y+ < 1)
+├── validate_phase1_re100k.py            # Phase 1 steady polar validation & plotting
+├── analyze_phase1_re100k_metrics.py     # Phase 1 stall, peak Cl & MAPE summary
+├── generate_phase2_plasma_sweep.py      # Phase 2 90-case Shyy plasma sweep generator
+├── extract_phase2_re100k_dataset.py     # Phase 2 C_mu & ΔCl / ΔCd dataset extractor
+├── train_phase3_pinn_surrogate.py       # Phase 3 GPR, MLP & AeroPlasmaPINN training
+├── compare_phase4_wind_tunnel.py        # Phase 4 30-run wind-tunnel comparison script
+└── results/
+    ├── neuralfoil_ref_re100k.csv        # NeuralFoil reference polars (Ncrit = 9 & 4.3)
+    ├── phase1_re100k_error_summary.csv  # Phase 1 CFD vs. NeuralFoil error table
+    ├── phase2_re100k_ml_dataset.csv     # Phase 2 extracted CFD + C_mu dataset
+    ├── phase4_wind_tunnel_template.csv  # Phase 4 30-run wind-tunnel log template
+    └── phase3_surrogate_models/         # Saved PINN, GPR/MLP models & CV metrics
