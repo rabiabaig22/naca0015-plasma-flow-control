@@ -39,7 +39,7 @@ def compute_shyy_cmu(v_kv: float, freq_hz: float):
     return float(f_per_span), float(c_mu)
 
 
-def read_transient_coeffs(case_dir: Path, t_start: float = 0.20):
+def read_transient_coeffs(case_dir: Path, t_start: float = 0.12):
     """Extract time-averaged Cl, Cd, Cm and shedding std from postProcessing/forceCoeffs."""
     files = sorted(glob.glob(str(case_dir / "postProcessing" / "forceCoeffs" / "*" / "coefficient.dat")))
     if not files:
