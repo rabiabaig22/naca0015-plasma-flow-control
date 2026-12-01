@@ -9,7 +9,13 @@ DATA_CSV="$SWEEP_DIR/phase2_modeling_dataset.csv"
 ART_DIR="$SWEEP_DIR/surrogate_artifacts"
 
 ALLOW_RUNNING=0
-PY_BIN="${PY_BIN:-python3}"
+if [[ -n "${PY_BIN:-}" ]]; then
+  PY_BIN="$PY_BIN"
+elif [[ -x "$HOME/venv_nf/bin/python" ]]; then
+  PY_BIN="$HOME/venv_nf/bin/python"
+else
+  PY_BIN="python3"
+fi
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -34,7 +40,7 @@ done
 
 cd "$REPO_DIR"
 
-echo "[1/5] Generating Phase 2 force summary and window delta CSVs..."
+echo "[1/6] Generating Phase 2 force summary and window delta CSVs..."
 awk -v sum_csv="$SUM_CSV" -v del_csv="$DEL_CSV" -v t0=0.12 -v t1=0.25 -v b0=0.12 -v b1=0.272 '
   function calc_window(log_path, lo, hi, out,    n, sc, sd, sc2, sd2, t, cd, cl, line, arr) {
     n = 0; sc = 0; sd = 0; sc2 = 0; sd2 = 0; t = ""
@@ -101,7 +107,7 @@ awk -v sum_csv="$SUM_CSV" -v del_csv="$DEL_CSV" -v t0=0.12 -v t1=0.25 -v b0=0.12
   }
 ' <(find "$SWEEP_DIR" -maxdepth 2 -name DONE | sort)
 
-echo "[2/5] Building clean modeling dataset..."
+echo "[2/6] Building clean modeling dataset..."
 BUILD_ARGS=(--sweep-dir "$SWEEP_DIR" --out "$DATA_CSV")
 TRAIN_ARGS=(--csv "$DATA_CSV" --out-dir "$ART_DIR")
 if [[ "$ALLOW_RUNNING" -eq 1 ]]; then
@@ -112,19 +118,25 @@ python3 "$SWEEP_DIR/build_modeling_dataset.py" "${BUILD_ARGS[@]}"
 
 N_ROWS=$(awk -F, 'NR>1 && $1!="" {c++} END {print c+0}' "$DATA_CSV")
 if [[ "$N_ROWS" -eq 0 ]]; then
-  echo "Dataset has 0 rows (no DONE cases yet). Skipping surrogate training/inference; checking Git sync for CSVs..."
+  echo "Dataset has 0 rows (no DONE cases yet). Skipping surrogate training, inference, and plotting; checking Git sync for CSVs..."
 else
-  echo "[3/5] Training heteroscedastic ensemble surrogate ($N_ROWS cases) using$PY_BIN..."
+  echo "[3/6] Training heteroscedastic ensemble surrogate ($N_ROWS cases) using $PY_BIN..."
   "$PY_BIN" "$SWEEP_DIR/train_surrogate.py" "${TRAIN_ARGS[@]}"
 
-  echo "[4/5] Running grid inference and LCB candidate ranking..."
+  echo "[4/6] Running grid inference and LCB candidate ranking..."
   "$PY_BIN" "$SWEEP_DIR/predict_surrogate.py" \
     --artifacts-dir "$ART_DIR" \
     --manifest "$SWEEP_DIR/sweep_manifest.csv" \
     --out "$ART_DIR/grid_predictions.csv"
+
+  echo "[5/6] Generating aerodynamic polar and uncertainty figures..."
+  "$PY_BIN" "$SWEEP_DIR/plot_surrogate_polars.py" \
+    --grid-csv "$ART_DIR/grid_predictions.csv" \
+    --dataset-csv "$DATA_CSV" \
+    --out-dir "$ART_DIR"
 fi
 
-echo "[5/5] Staging and conditionally pushing artifacts to cgrid-baseline..."
+echo "[6/6] Staging and conditionally pushing artifacts to cgrid-baseline..."
 git checkout -q cgrid-baseline
 
 STAGE_PATHS=(
@@ -134,6 +146,7 @@ STAGE_PATHS=(
   "phase2_re100k_sweep/build_modeling_dataset.py"
   "phase2_re100k_sweep/train_surrogate.py"
   "phase2_re100k_sweep/predict_surrogate.py"
+  "phase2_re100k_sweep/plot_surrogate_polars.py"
   "phase2_re100k_sweep/run_phase2_pipeline.sh"
 )
 
@@ -142,6 +155,8 @@ if [[ "$N_ROWS" -gt 0 && -d "$ART_DIR" ]]; then
     "phase2_re100k_sweep/surrogate_artifacts/surrogate_meta.json"
     "phase2_re100k_sweep/surrogate_artifacts/surrogate_predictions.csv"
     "phase2_re100k_sweep/surrogate_artifacts/grid_predictions.csv"
+    "phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars.png"
+    "phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars.pdf"
   )
 fi
 
@@ -150,6 +165,6 @@ git add -f "${STAGE_PATHS[@]}"
 if git diff --cached --quiet; then
   echo "No modified Phase 2 pipeline artifacts; skipping commit and push."
 else
-  git commit -m "Update Phase 2 pipeline CSVs and surrogate outputs (${N_ROWS} cases)"
+  git commit -m "Update Phase 2 pipeline CSVs, surrogate outputs, and polar figures (${N_ROWS} cases)"
   git push origin cgrid-baseline
 fi

@@ -1,0 +1,2 @@
+case_name,split,true_mean_cl,pred_mean_cl,ale_std_mean_cl,epi_std_mean_cl,tot_std_mean_cl,true_mean_cd,pred_mean_cd,ale_std_mean_cd,epi_std_mean_cd,tot_std_mean_cd,true_cl_cd_ratio,pred_cl_cd_ratio,ale_std_cl_cd_ratio,epi_std_cl_cd_ratio,tot_std_cl_cd_ratio
+baseline_a10_v00,train,0.933511,0.931884,0.037126,0.002382,0.037202,0.044818,0.038223,0.039512,0.006213,0.039997,20.828930,20.825989,0.038987,0.004150,0.039207
