@@ -1,0 +1,1 @@
+case_name,actuation_mode,is_actuated,aoa_deg,voltage_kv,freq_khz,x_loc_chord,Re,chord_m,alpha_deg,V_app_kV,V_eff_kV,freq_Hz,xc,x_act_m,y_surf_m,tangent_angle_deg,status,t_start_s,t_end_s,n_samples,mean_cl,std_cl,mean_cd,std_cd,w1_start_s,w1_end_s,w1_n,w1_mean_cl,w1_mean_cd,w2_start_s,w2_end_s,w2_n,w2_mean_cl,w2_mean_cd,d_cl,d_cd,u_inf_ms,aoa_rad,cl_cd_ratio,is_done
