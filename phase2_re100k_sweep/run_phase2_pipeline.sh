@@ -109,7 +109,8 @@ awk -v sum_csv="$SUM_CSV" -v del_csv="$DEL_CSV" -v t0=0.12 -v t1=0.25 -v b0=0.12
 
 echo "[2/6] Building clean modeling dataset..."
 BUILD_ARGS=(--sweep-dir "$SWEEP_DIR" --out "$DATA_CSV")
-TRAIN_ARGS=(--csv "$DATA_CSV" --out-dir "$ART_DIR")
+TRAIN_ARGS=(--csv "$DATA_CSV" --out-dir "$ART_DIR" \
+    --zoom-physical)
 if [[ "$ALLOW_RUNNING" -eq 1 ]]; then
   BUILD_ARGS+=(--include-running)
   TRAIN_ARGS+=(--allow-running)
@@ -133,7 +134,8 @@ else
   "$PY_BIN" "$SWEEP_DIR/plot_surrogate_polars.py" \
     --grid-csv "$ART_DIR/grid_predictions.csv" \
     --dataset-csv "$DATA_CSV" \
-    --out-dir "$ART_DIR"
+    --out-dir "$ART_DIR" \
+    --zoom-physical
 fi
 
 echo "[6/6] Staging and conditionally pushing artifacts to cgrid-baseline..."
@@ -157,6 +159,8 @@ if [[ "$N_ROWS" -gt 0 && -d "$ART_DIR" ]]; then
     "phase2_re100k_sweep/surrogate_artifacts/grid_predictions.csv"
     "phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars.png"
     "phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars.pdf"
+    "phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars_zoomed.png"
+    "phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars_zoomed.pdf"
   )
 fi
 
