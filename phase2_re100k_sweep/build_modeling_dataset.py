@@ -174,13 +174,13 @@ def build_dataset(sweep_dir: Path, output_path: Path, include_running: bool = Fa
             continue
 
         series = load_force_series(case_dir)
-        w1 = summarize_window(series, 0.12, 0.25)
-        w2 = summarize_window(series, 0.12, 0.272)
+        w1 = summarize_window(series, 0.18, 0.25)
+        w2 = summarize_window(series, 0.18, 0.272)
 
         if int(w1["n_samples"]) > 0:
             force_rows[case_dir.name] = {
                 "case_name": case_dir.name,
-                "t_start_s": "0.12",
+                "t_start_s": "0.18",
                 "t_end_s": "0.25",
                 **w1,
             }
@@ -189,12 +189,12 @@ def build_dataset(sweep_dir: Path, output_path: Path, include_running: bool = Fa
                 d_cd = float(w2["mean_cd"]) - float(w1["mean_cd"])
                 delta_rows[case_dir.name] = {
                     "case_name": case_dir.name,
-                    "w1_start_s": "0.120",
+                    "w1_start_s": "0.180",
                     "w1_end_s": "0.250",
                     "w1_n": w1["n_samples"],
                     "w1_mean_cl": w1["mean_cl"],
                     "w1_mean_cd": w1["mean_cd"],
-                    "w2_start_s": "0.120",
+                    "w2_start_s": "0.180",
                     "w2_end_s": "0.272",
                     "w2_n": w2["n_samples"],
                     "w2_mean_cl": w2["mean_cl"],
@@ -296,7 +296,7 @@ def main() -> None:
     parser.add_argument(
         "--include-running",
         action="store_true",
-        help="Also parse in-progress cases with samples in [0.12, 0.25] s.",
+        help="Also parse in-progress cases with samples in [0.18, 0.25] s.",
     )
     args = parser.parse_args()
 
