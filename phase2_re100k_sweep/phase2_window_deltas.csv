@@ -1,1 +1,2 @@
 case_name,w1_start_s,w1_end_s,w1_n,w1_mean_cl,w1_mean_cd,w2_start_s,w2_end_s,w2_n,w2_mean_cl,w2_mean_cd,d_cl,d_cd
+baseline_a10_v00,0.120,0.250,54356,0.933511,0.044818,0.120,0.272,63576,0.933842,0.044765,+0.000331,-0.000053
