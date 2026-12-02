@@ -90,3 +90,7 @@ sstlm_4angle_nfwd48/
 sweep*/
 testCase/
 wake_round/
+phase2_re100k_sweep/pipeline_monitor.pid
+phase2_re100k_sweep/pipeline_monitor.log
+phase2_re100k_sweep/surrogate_artifacts/member_*.pt
+phase2_re100k_sweep/surrogate_artifacts/~$*
