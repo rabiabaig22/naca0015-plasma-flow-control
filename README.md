@@ -111,3 +111,15 @@ naca0015-baseline/
     ├── phase2_re100k_ml_dataset.csv     # Phase 2 extracted CFD + C_mu dataset
     ├── phase4_wind_tunnel_template.csv  # Phase 4 30-run wind-tunnel log template
     └── phase3_surrogate_models/         # Saved PINN, GPR/MLP models & CV metrics
+
+---
+
+## 4. Automated Continuous Sweep & Surrogate Pipeline (`phase2_re100k_sweep/`)
+
+To support unattended multi-day execution of the 90-case $Re = 100,000$ sweep, `phase2_re100k_sweep/` includes a self-updating modeling, uncertainty-quantification, and GitHub synchronization loop:
+
+- `run_sweep.sh` — Sequential 8-MPI-rank `pimpleFoam` batch runner writing `DONE` markers as cases reach $t = 0.25\text{ s}$.
+- `build_modeling_dataset.py` — Extracts stationary window-averaged ($t \in [0.15, 0.25]\text{ s}$) $C_l$, $C_d$, and $C_l/C_d$ metrics into `phase2_modeling_dataset.csv`.
+- `train_surrogate.py` & `predict_surrogate.py` — Trains a heteroscedastic PyTorch ensemble with 90% split-conformal calibration (`conformal_q90`) and ranks 816 design points by uncertainty-penalized Lower Confidence Bound (LCB).
+- `plot_surrogate_polars.py` — Generates full-range and zoomed aerodynamic polar + uncertainty figures (`surrogate_artifacts/surrogate_aerodynamic_polars*.png` and `.pdf`).
+- `run_phase2_pipeline.sh` — Orchestrates dataset ingestion, surrogate retraining, polar figure rendering, and conditional commits/pushes to `cgrid-baseline` every 30 minutes.
