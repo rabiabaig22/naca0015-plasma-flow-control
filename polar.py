@@ -21,13 +21,21 @@ def stats(case, urans):
     m = t > t.max() - w
     cd, cl = a[m, 1], a[m, 4]
     note = ""
-    if urans and t.max() < 0.399: note = "INCOMPLETE"
+    end_t = 0.399
+    cd_path = f"{case}/system/controlDict"
+    try:
+        m_end = re.search(r"\bendTime\s+([0-9.eE+-]+)\s*;", open(cd_path).read())
+        if m_end:
+            end_t = float(m_end.group(1))
+    except OSError:
+        pass
+    if urans and t.max() < 0.995 * end_t: note = "INCOMPLETE"
     return t.max(), cl.mean(), cl.min(), cl.max(), cd.mean(), note
 
 B = "sstlm_4angle_nfwd48/"
 S = "alpha_sweep_nfwd48/nfwd48_a"
 sst = {al: (f"{S}{al:02d}", False) for al in (0, 4, 8, 10, 12, 14, 16)}
-lm = [(0, B+"sstlm_a00_relax", False), (4, B+"sstlm_a04_relax", False), (8, B+"sstlm_a08_relax", False),
+lm = [(0, B+"sstlm_a00_relax", False), (4, B+"sstlm_a04_relax", False), (8, B+"sstlm_a08_relax", False), (8, B+"sstlm_a08_urans", True),
       (10, B+"sstlm_a10_relax", False), (12, B+"sstlm_a12_relax", False), (12, B+"sstlm_a12_urans", True),
       (14, B+"sstlm_a14_relax", False), (14, B+"sstlm_a14_urans", True)]
 

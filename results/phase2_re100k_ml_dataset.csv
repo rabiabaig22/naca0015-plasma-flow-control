@@ -1,0 +1,2 @@
+case_name,completed,Re,chord_m,alpha_deg,V_app_kV,V_eff_kV,freq_Hz,xc,x_act_m,y_surf_m,tangent_angle_deg,F_body_N_per_m,C_mu,t_end,Cl,Cd,Cm,LD,Cl_std,Cd_std,Cl_base,Cd_base,dCl,dCd,dCl_pct,dCd_pct,dLD
+baseline_a10_v00,0,100000,0.1,10.0,0.0,0.0,0.0,0.05,0.005,0.004443,20.737,0.0,0.0,0.05388,0.86408,0.054337,-0.200467,15.902,0.01649,0.001958,,,,,,,

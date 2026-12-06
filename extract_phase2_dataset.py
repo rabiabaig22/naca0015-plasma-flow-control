@@ -19,7 +19,7 @@ MIN_REQUIRED_TIME_S = 0.25
 # Used to compute actuator control gains: delta_Cl, delta_Cd, delta_LD
 BASELINE_URANS = {
     12.0: (1.0727, 0.04296, -0.0250),
-    14.0: (0.9585, 0.12750, -0.1800),  # Update once sstlm_a14_urans hits 0.40s
+    14.0: (0.9404, 0.11276, -0.2256),  # Verified at t=0.400s
     16.0: (0.8232, 0.09973, -0.1907),  # Verified at t=4000.000s
 }
 
