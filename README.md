@@ -13,6 +13,14 @@ Computational Fluid Dynamics (CFD), Physics-Informed Neural Network (PINN) surro
 
 ---
 
+## Phase 1: Steady Baseline Validation ($\alpha \in [0^\circ, 20^\circ]$)
+
+Unactuated steady `simpleFoam` ($k\text{-}\omega\text{ SST}$) aerodynamic polar validated against **NeuralFoil** ($N_{\text{crit}} = 9.0$ and $4.3$) on the $36{,}500$-cell structured C-grid ($y^+ < 1.0$).
+
+![Phase 1 NACA 0015 Steady Baseline Validation Polar](phase1_re100k_validation_polar.png)
+
+---
+
 ## Phase 2 & 3 Highlight Results
 
 ### 1. Closed-Loop CFD Verification (`plasma_opt_a16_gpr`, $\alpha = 16^\circ$)
@@ -29,6 +37,11 @@ Continuous optimization over the trained surrogate proposed a novel operating po
 - **vs. Discrete Sweep Best:** Within **`-1.9%`** $L/D$ at slightly lower applied voltage (`10.89 kV` vs. `11.00 kV`).
 - **Uncertainty Calibration:** Actual $C_L$ (`0.7091`) landed well inside the GPR predicted uncertainty band (`0.6480 ± 0.183`).
 
+#### Phase 2 Surrogate Aerodynamic Polars
+![Phase 2 Surrogate Aerodynamic Polars](phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars.png)
+
+![Phase 2 Surrogate Aerodynamic Polars Zoomed](phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars_zoomed.png)
+
 ---
 
 ### 2. Active-Learning Surrogate Benchmark (5-Fold CV, `N = 52 → 53`)
@@ -41,6 +54,11 @@ Appending `plasma_opt_a16_gpr` back into `results/phase2_re100k_ml_dataset.csv` 
 | `PyTorch_AeroPlasmaPINN` | `0.1411` → `0.1486` | `0.5255` → `0.4664` | `0.10308` → **`0.10098`** | `0.5249` → **`0.5392`** |
 
 - **Fitted `GPR_Matern52` kernel:** `1.2**2 * Matern(length_scale=[1.22, 5.51, 2.03, 1.65, 3.78], nu=2.5) + WhiteKernel(noise_level=0.0657)` — all five input features actively contribute to the fit with well-behaved noise convergence.
+
+#### Surrogate Response Curves & $\alpha = 16^\circ$ Optimization Surface
+![Phase 3 PINN & Surrogate Response](results/phase3_surrogate_models/phase3_pinn_surrogate_response.png)
+
+![Optimal Plasma Surface at AoA 16 deg](results/phase3_surrogate_models/optimal_plasma_surface_a16.png)
 
 ---
 
@@ -110,5 +128,5 @@ naca0015-baseline/
     ├── phase1_re100k_error_summary.csv  # Phase 1 CFD vs. NeuralFoil error table
     ├── phase2_re100k_ml_dataset.csv     # Phase 2/3 extracted CFD + C_mu dataset (N = 53)
     ├── phase4_wind_tunnel_template.csv  # Phase 4 30-run wind-tunnel log template
-    ├── phase3_surrogate_models/         # Saved PINN, GPR/MLP models & CV metrics
+    ├── phase3_surrogate_models/         # Saved PINN, GPR/MLP models, CV metrics & plots
     └── spatial_fields/                  # 36,500-cell CSV export & 300 DPI thesis contours
