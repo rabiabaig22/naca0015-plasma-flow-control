@@ -1,5 +1,4 @@
 
-```markdown
 # NACA 0015 Active Flow Control via DBD Plasma Actuation ($Re = 100,000$)
 
 Computational Fluid Dynamics (CFD), Physics-Informed Neural Network (PINN) surrogate modeling, and wind-tunnel validation pipeline for Dielectric Barrier Discharge (DBD) plasma stall control on a NACA 0015 airfoil ($c = 0.10\text{ m}$, $Re = 100,000$) using OpenFOAM (v2412), Gmsh, Python, scikit-learn, and PyTorch.
