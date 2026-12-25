@@ -8,7 +8,7 @@ Computational Fluid Dynamics (CFD), Physics-Informed Neural Network (PINN) surro
 
 - **Phase 1 — Completed & Validated:** Steady $k\text{-}\omega\text{ SST}$ baseline polar ($\alpha \in [0^\circ, 20^\circ]$) validated against **NeuralFoil** ($N_{\text{crit}} = 9.0$ and $4.3$) on a $36{,}500$-cell structured C-grid ($y^+ < 1.0$).
 - **Phase 2 — Complete (`N = 52` Sweep + Closed-Loop Verification):** Completed all 52 high-authority unsteady `pimpleFoam` runs (`0` duplicates, `0` NaNs, `0` outliers, $t_{\text{end}} = 0.25\text{ s}$) plus the closed-loop optimizer verification run **`plasma_opt_a16_gpr`** ($N = 53$ total).
-- **Phase 3 — Complete (Surrogates, Active Learning & Spatial PINN Ablation):** Updated 5-fold CV scalar surrogates (`GPR_Matern52`, `Sklearn_MLP`, `AeroPlasmaPINN`) at `N = 53`, exported all `36,500` cell fields from `plasma_opt_a16_gpr/0.25`, generated the 300 DPI thesis contour figure, and completed the matched-budget **`TSA-PINN` vs. `tanh`** spatial field ablation.
+- **Phase 3 — Complete (Surrogates, Active Learning & Spatial PINN Ablation):** Updated 5-fold CV scalar surrogates (`GPR_Matern52`, `Sklearn_MLP`, `AeroPlasmaPINN`) at `N = 53`, exported all `36,500` cell fields from `plasma_opt_a16_gpr/0.25`, generated the 300 DPI thesis contour figure, and completed both the matched-budget **`TSA-PINN` vs. `tanh`** ablation and the converged `5×64` **`DeepTSAPINN`** run.
 - **Phase 4 — Staged:** 30-run wind-tunnel validation template (`results/phase4_wind_tunnel_template.csv`) and comparison script (`compare_phase4_wind_tunnel.py`) ready for lab data.
 
 ---
@@ -37,10 +37,12 @@ Continuous optimization over the trained surrogate proposed a novel operating po
 - **vs. Discrete Sweep Best:** Within **`-1.9%`** $L/D$ at slightly lower applied voltage (`10.89 kV` vs. `11.00 kV`).
 - **Uncertainty Calibration:** Actual $C_L$ (`0.7091`) landed well inside the GPR predicted uncertainty band (`0.6480 ± 0.183`).
 
-#### Phase 2 Surrogate Aerodynamic Polars
+#### Phase 2 Surrogate Polars & $11\text{ kV}$ Heatmaps
 ![Phase 2 Surrogate Aerodynamic Polars](phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars.png)
 
 ![Phase 2 Surrogate Aerodynamic Polars Zoomed](phase2_re100k_sweep/surrogate_artifacts/surrogate_aerodynamic_polars_zoomed.png)
+
+![Phase 2 11 kV L/D Heatmaps](results/phase2_11kv_ld_heatmaps_12_18deg.png)
 
 ---
 
@@ -83,9 +85,16 @@ Matched-budget ablation evaluated on the exact same `14,969` train / `3,743` hel
 - **Inference Speed:** **`0.98 ms`** (`TSA-PINN`) vs. `1.61 ms` (`tanh`) for all `3,743` held-out test cells (`28.15 s` vs. `18.59 s` CPU training time).
 - **Physical Takeaway:** Trainable sinusoidal activations ($\sin(\omega x)$) directly mitigate spectral bias on the sharp, oscillatory velocity gradients in the plasma-induced vortex train.
 
+#### Converged Deep TSA-PINN (`5×64`, 5,000 Epochs, `StepLR` + Slope Recovery)
+- **Device / Runtime:** `cpu` (`322.60 s` training, **`3.17 ms`** inference for `3,743` test cells); checkpoint saved to `results/spatial_fields/tsa_pinn_gpu_checkpoints/tsa_pinn_ep5000.pt`.
+- **Held-out metrics:**
+  - **$u$ (m/s):** RMSE = **`2.4837`**, $R^2$ = **`0.8800`** (`+0.0878` vs. 600-ep TSA-PINN; `+0.1474` vs. `tanh`)
+  - **$v$ (m/s):** RMSE = **`1.9164`**, $R^2$ = **`0.8346`** (`+0.1014` vs. 600-ep TSA-PINN; `+0.1392` vs. `tanh`)
+  - **$p/\rho$ (m²/s²):** RMSE = **`19.3942`**, $R^2$ = **`0.9337`** (`+0.0558` vs. 600-ep TSA-PINN; `+0.0576` vs. `tanh`)
+
 ---
 
-## 1. Physical & Numerical Specifications ($Re = 100{,}000$)
+## Physical & Numerical Specifications ($Re = 100{,}000$)
 
 | Parameter | Value | Notes |
 | :--- | :--- | :--- |
@@ -100,16 +109,7 @@ Matched-budget ablation evaluated on the exact same `14,969` train / `3,743` hel
 
 ---
 
-## 2. Four-Phase Execution Pipeline
-
-- **Phase 1 — Steady Baseline Validation:** `generate_naca0015.py`, `mesh/build_cgrid_2d.py`, `validate_phase1_re100k.py`, and `analyze_phase1_re100k_metrics.py` establish the unactuated polar ($\alpha \in [0^\circ, 20^\circ]$) against NeuralFoil ($N_{\text{crit}} = 9.0$ and $4.3$).
-- **Phase 2 — Transient DBD Plasma Sweep:** `generate_phase2_plasma_sweep.py` and `extract_phase2_re100k_dataset.py` simulate unsteady flow separation with the Shyy/Jayaraman phenomenological body-force model ($d_{\text{gap}} = 2.0\text{ mm}$, $V_b = 3.0\text{ kV}$, $b = 5.0\text{ mm}$, $a = 1.5\text{ mm}$, $n_c = 10^{17}\text{ m}^{-3}$) across 6 unactuated baselines and 46 high-authority active plasma cases (`11, 13, 15 kV`; `1, 2, 3 kHz`; `x/c = 0.03, 0.05, 0.10`), plus the closed-loop `plasma_opt_a16_gpr` verification run (`N = 53`).
-- **Phase 3 — Surrogate & PINN Modeling:** `train_phase3_pinn_surrogate.py` trains `GPR_Matern52`, `Sklearn_MLP`, and `AeroPlasmaPINN` (scalar physics-informed surrogate enforcing zero actuation below `3.0 kV` breakdown). Spatial `(x, y) -> (u, v, p)` fields from `plasma_opt_a16_gpr/0.25` are used to benchmark `TSA-PINN` vs. standard `tanh`.
-- **Phase 4 — Wind-Tunnel Validation Matrix:** `results/phase4_wind_tunnel_template.csv` and `compare_phase4_wind_tunnel.py` define a 30-run experimental test protocol across five blocks (`WT-A01..E06`) for a `100 mm` NACA 0015 model with endplates at $Re = 100{,}000$.
-
----
-
-## 3. Repository Structure
+## Repository Structure
 
 ```text
 naca0015-baseline/
@@ -128,5 +128,6 @@ naca0015-baseline/
     ├── phase1_re100k_error_summary.csv  # Phase 1 CFD vs. NeuralFoil error table
     ├── phase2_re100k_ml_dataset.csv     # Phase 2/3 extracted CFD + C_mu dataset (N = 53)
     ├── phase4_wind_tunnel_template.csv  # Phase 4 30-run wind-tunnel log template
+    ├── phase2_11kv_ld_heatmaps_12_18deg.png
     ├── phase3_surrogate_models/         # Saved PINN, GPR/MLP models, CV metrics & plots
-    └── spatial_fields/                  # 36,500-cell CSV export & 300 DPI thesis contours
+    └── spatial_fields/                  # 36,500-cell CSV export, checkpoint & 300 DPI contours
